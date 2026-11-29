@@ -81,6 +81,13 @@ namespace EMall.Areas.Administration.Controllers
 
                 return RedirectToAction("Index", "AdminHome");
             }
-        } 
+        }
+
+        // Снимки трябва да бъдат имплементирани първо.
+        [HttpGet]
+        public async Task<IActionResult> ShowProducts(int categoryId)
+        {
+            return Ok();
+        }
     }
 }
