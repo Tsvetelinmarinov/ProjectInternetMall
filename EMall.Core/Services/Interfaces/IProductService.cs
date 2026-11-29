@@ -15,5 +15,11 @@ namespace EMall.Core.Services.Interfaces
         /// </param>
         /// <returns>True - if successfully added entity, otherwise return False</returns>
         Task<bool> AddAsync(ProductServiceModel? productServiceModel);
+
+        /// <summary>
+        ///  Deletes product from the database.
+        /// </summary>
+        /// <param name="id">The id of the product.</param>
+        Task DeleteAsync(int id);
     }
 }

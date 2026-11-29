@@ -39,5 +39,19 @@ namespace EMall.Core.Services
                 return false; //=> False, if any error.
             }
         }
+
+        /// <summary>
+        ///  Deletes product from the database.
+        /// </summary>
+        /// <param name="id">The id of the product.</param>
+        public async Task DeleteAsync(int id)
+        {
+            if (id <= 0)
+            {
+                throw new ServiceException(ProductIdShouldNotBeNegativeOrZero);
+            }
+
+            await productRepository.DeleteAsync(id);
+        }
     }
 }

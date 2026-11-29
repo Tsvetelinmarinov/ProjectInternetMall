@@ -13,6 +13,11 @@
         <p>Всички налични продукти, разделени по карегория</p>
     </header>
 
+    @if (this.TempData.ContainsKey("SuccessDeleting"))
+    {
+        <div class="text-danger">@this.TempData["SuccessDeleting"]</div>
+    }
+
     <div class="row g-4">
         @for (var i = 0; i < Model.Count(); i++)
         {

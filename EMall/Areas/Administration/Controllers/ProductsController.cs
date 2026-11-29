@@ -166,10 +166,13 @@ namespace EMall.Areas.Administration.Controllers
             return View(productViewModels);
         }
 
+        // Да се дебъгне изтриването! SoftDelete не работи!
         [HttpGet]
         public async Task<IActionResult> Delete([FromQuery] int productId)
         {
-            return Ok();
+            await productService.DeleteAsync(productId);
+            this.TempData["SuccessDeleting"] = $"Successfull deleting of product with ID {productId}!";
+            return RedirectToAction(nameof(Index));
         }
 
         #region Private Functionality
