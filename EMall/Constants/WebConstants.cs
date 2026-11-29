@@ -75,5 +75,14 @@
                 public const string StatusIsRequired = "Order status is required!";
             }
         }
+
+        /// <summary>
+        ///  Constants that is used in ProductsController.
+        /// </summary>
+        public static class ProductsController
+        {
+            public const string UnableToMapProductViewModelToProductServiceModel
+                = "AutoMapper: Unable to map ProductViewModel to ProductServiceModel!";
+        }
     }
 }
