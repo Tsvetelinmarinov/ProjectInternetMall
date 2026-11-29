@@ -8,6 +8,8 @@ namespace EMall.ViewModels
     /// </summary>
     public class ProductViewModel
     {
+        public int ProductId {  get; set; }
+
         [Required(ErrorMessage = NameIsRequired)]
         [StringLength(
             NameMaxLen,

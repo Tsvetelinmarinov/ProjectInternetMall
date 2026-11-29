@@ -154,7 +154,16 @@ namespace EMall.Areas.Administration.Controllers
         [HttpGet]
         public async Task<IActionResult> ShowProducts(int categoryId)
         {
-            return Ok();
+            // Find the products of the current category.
+            var categoryServiceModels
+                = await categoryService.GetAllCategoriesAsync();
+
+            var currentCategory = categoryServiceModels
+                .FirstOrDefault((category) => category.CategoryId == categoryId);
+
+            var productServiceModels = currentCategory!.Products;
+            var productViewModels = mapper.Map<IEnumerable<ProductViewModel>>(productServiceModels);
+            return View(productViewModels);
         }
 
         #region Private Functionality

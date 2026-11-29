@@ -20,7 +20,7 @@
 
   display: grid;
   grid-template-columns: 252px minmax(0, 1fr);
-  min-height: 80vh;
+  min-height: 100vh;
   background: var(--bg);
   color: var(--ink);
   font-family: "Golos Text", system-ui, "Segoe UI", Roboto, sans-serif;
@@ -45,6 +45,7 @@
   position: sticky;
   top: 0;
   align-self: start;
+  height: 100vh;
   max-height: 100vh;
   overflow-y: auto;
   display: flex;
@@ -254,6 +255,7 @@
   .adm { grid-template-columns: 1fr; }
   .adm-side {
     position: static;
+    height: auto;
     max-height: none;
     flex-direction: row;
     flex-wrap: wrap;

@@ -7,6 +7,7 @@ namespace EMall.Core.ServiceModels
     /// </summary>
     public class ProductServiceModel
     {
+        public int ProductId { get; set; }
         public required string ProductName { get; set; }
         public string? Description { get; set; }
         public IEnumerable<ProductClaimServiceModel> Claims { get; set; } = [];

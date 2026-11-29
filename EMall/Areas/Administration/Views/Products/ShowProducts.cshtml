@@ -1,0 +1,102 @@
+﻿@model IEnumerable<ProductViewModel>
+
+@{
+    Layout = "~/Areas/Administration/Views/Shared/_AdminOrdersLayout.cshtml";
+    ViewData["Title"] = "Продукти";
+
+    const int PageSize = 20; // 4 карти x 5 реда
+
+    var products = Model.ToList();
+    int totalPages = Math.Max(1, (int)Math.Ceiling(products.Count / (double)PageSize));
+
+    int currentPage = int.TryParse(Context.Request.Query["page"], out var p) ? p : 1;
+    currentPage = Math.Clamp(currentPage, 1, totalPages);
+
+    var pageItems = products
+        .Skip((currentPage - 1) * PageSize)
+        .Take(PageSize);
+}
+
+<div class="container my-4">
+    <h2 class="mb-4">@ViewData["Title"]</h2>
+
+    @if (!products.Any())
+    {
+        <div class="alert alert-info">Няма намерени продукти.</div>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+            @foreach (var product in pageItems)
+            {
+                <div class="col">
+                    <div class="card h-100 shadow-sm">
+                        @if (!string.IsNullOrWhiteSpace(product.ImageUrl))
+                        {
+                            <img src="@product.ImageUrl"
+                                 class="card-img-top"
+                                 alt="@product.ProductName"
+                                 style="height: 200px; object-fit: cover;" />
+                        }
+                        else
+                        {
+                            <div class="bg-light d-flex align-items-center justify-content-center text-muted"
+                                 style="height: 200px;">
+                                Няма снимка
+                            </div>
+                        }
+
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">@product.ProductName</h5>
+                            <p class="card-text text-muted small flex-grow-1">
+                                @(product.Description.Length > 100
+                                    ? product.Description[..100] + "..."
+                                    : product.Description)
+                            </p>
+                            <p class="fw-bold fs-5 mb-0">@product.Price.ToString("C2")</p>
+                        </div>
+
+                        <div class="card-footer bg-white border-top-0 pb-3">
+                            <div class="d-grid gap-2">
+                                <a asp-controller="Product"
+                                   asp-action="Details"
+                                   asp-route-id="@product.ProductId"
+                                   class="btn btn-outline-primary">
+                                    Преглед и редакция
+                                </a>
+                                <form asp-controller="Products" asp-action="Delete" asp-route-productId="@product.ProductId" method="post">
+                                    <input type="hidden" name="productId" value="@product.ProductId" />
+                                    <button type="submit" class="btn btn-danger w-100">
+                                        Изтрий
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        @if (totalPages > 1)
+        {
+            <nav class="mt-5" aria-label="Странициране на продукти">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item @(currentPage == 1 ? "disabled" : "")">
+                        <a class="page-link" asp-route-page="@(currentPage - 1)">Назад</a>
+                    </li>
+
+                    @for (int i = 1; i <= totalPages; i++)
+                    {
+                        <li class="page-item @(i == currentPage ? "active" : "")">
+                            <a class="page-link" asp-route-page="@i">@i</a>
+                        </li>
+                    }
+
+                    <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
+                        <a class="page-link" asp-route-page="@(currentPage + 1)">Напред</a>
+                    </li>
+                </ul>
+            </nav>
+        }
+    }
+</div>
