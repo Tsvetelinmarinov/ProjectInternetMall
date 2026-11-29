@@ -63,7 +63,10 @@ namespace EMall.Areas.Administration.Controllers
             }
             else
             {
-                return BadRequest($"Product '{productModel.ProductName}' was not added! Something went wrong!");
+                this.TempData["UnsuccessfullAddingOfProduct"] 
+                    = $"Product '{productModel.ProductName}' was not added! Something went wrong!";
+
+                return RedirectToAction("Index", "AdminHome");
             }
         } 
     }
