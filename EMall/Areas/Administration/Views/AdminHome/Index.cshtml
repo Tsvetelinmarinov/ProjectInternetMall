@@ -72,9 +72,6 @@
                 <h1 class="adm-title">Табло</h1>
                 <p class="adm-date">@DateTime.Now.ToString("dddd, d MMMM yyyy", bg)</p>
             </div>
-            <div class="adm-actions">
-                <a class="adm-btn adm-btn--primary" asp-area="Administration" asp-controller="Products" asp-action="AddProduct">Добави продукт</a>
-            </div>
             @if (this.TempData.ContainsKey("SuccessAddingOfProduct"))
             {
                 <div class="text-success">@this.TempData["SuccessAddingOfProduct"]</div>
@@ -83,6 +80,9 @@
             {
                 <div class="text-danger">@this.TempData["UnsuccessfullAddingOfProduct"]</div>
             }
+            <div class="adm-actions">
+                <a class="adm-btn adm-btn--primary" asp-area="Administration" asp-controller="Products" asp-action="AddProduct">Добави продукт</a>
+            </div>
         </header>
 
         <section class="adm-stats" aria-label="Обобщение">
