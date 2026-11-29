@@ -29,5 +29,23 @@ namespace EMall.Data.Repositories
                 .AsAsyncEnumerable()
                  ?? throw new DbException(NoCategoriesFromDb);
         }
+
+        /// <summary>
+        ///  Finds category by name.
+        /// </summary>
+        /// <param name="name">The name of category.</param>
+        /// <returns>
+        ///  The <see cref="Category"/> entity with the corresponding name.
+        /// </returns>
+        public async Task<Category> FindByName(string name)
+        {
+            var categoryEntity = await database
+                .Categories
+                .AsNoTracking()
+                .FirstOrDefaultAsync((category) => category.CategoryName == name)
+                ?? throw new DbException(NoSuchCategoryWithThatName);
+
+            return categoryEntity;
+        }
     }
 }

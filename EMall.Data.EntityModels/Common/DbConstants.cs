@@ -82,6 +82,7 @@
         public static class CategoryRelated
         {
             public const string NoCategoriesFromDb = "Something went wrong while retrieving the categories from the database!";
+            public const string NoSuchCategoryWithThatName = "There is no category with that name in the database!";
         }
 
         /// <summary>
