@@ -167,7 +167,7 @@ namespace EMall.Areas.Administration.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Delete([FromQuery] int categoryId)
+        public async Task<IActionResult> Delete([FromQuery] int productId)
         {
             return Ok();
         }
