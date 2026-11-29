@@ -43,5 +43,14 @@
             public const string UnableToMapOrderServiceModelToOrder
                 = "Unable to map OrderServiceModel to Order entity!";
         }
+
+        /// <summary>
+        ///  Provides constants for classes related to Product entity.
+        /// </summary>
+        public static class ProductRelated
+        {
+            public const string UnableToMapProductServiceModelToProduct
+                = "AutoMapper: Unable to map ProductServiceModel to Product entity!";
+        }
     }
 }
