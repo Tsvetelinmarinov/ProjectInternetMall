@@ -166,6 +166,12 @@ namespace EMall.Areas.Administration.Controllers
             return View(productViewModels);
         }
 
+        [HttpGet]
+        public async Task<IActionResult> Delete([FromQuery] int categoryId)
+        {
+            return Ok();
+        }
+
         #region Private Functionality
 
         private async Task FillCategoriesViewBag()
