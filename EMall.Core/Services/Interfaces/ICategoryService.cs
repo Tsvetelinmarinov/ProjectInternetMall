@@ -16,5 +16,14 @@ namespace EMall.Core.Services.Interfaces
         ///  mapped to service output models.
         /// </returns>
         Task<IEnumerable<CategoryServiceModel>> GetAllCategoriesAsync();
+
+        /// <summary>
+        ///  Finds category by name.
+        /// </summary>
+        /// <param name="name">The name of category.</param>
+        /// <returns>
+        ///  The <see cref="CategoryServiceModel"/> with the corresponding name.
+        /// </returns>
+        Task<CategoryServiceModel> FindByName(string name);
     }
 }

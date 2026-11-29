@@ -31,5 +31,27 @@ namespace EMall.Core.Services
 
             return categoryServiceModels;
         }
+
+        /// <summary>
+        ///  Finds category by name.
+        /// </summary>
+        /// <param name="name">The name of category.</param>
+        /// <returns>
+        ///  The <see cref="CategoryServiceModel"/> with the corresponding name.
+        /// </returns>
+        public async Task<CategoryServiceModel> FindByName(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                throw new ServiceException(CategoryNameShouldNotBeNullOrWhiteSpace);
+            }
+
+            var categoryEntity = await repository.FindByName(name);
+
+            var categoryServiceModel = autoMapper.Map<CategoryServiceModel>(categoryEntity)
+             ?? throw new ServiceException(UnableToMapCategoryToCategoryServiceModel);
+
+            return categoryServiceModel;
+        }
     }
 }

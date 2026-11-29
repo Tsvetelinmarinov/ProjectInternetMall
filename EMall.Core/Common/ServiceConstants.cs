@@ -15,6 +15,12 @@
 
             public const string UnableToMapCategoryToCategoryServiceOutputModel
                 = $"{AutoMapper}Unable to map Category to CategoryServiceOutputModel.";
+
+            public const string CategoryNameShouldNotBeNullOrWhiteSpace
+                = "Category name should not be null, empty or only white spaces!";
+
+            public const string UnableToMapCategoryToCategoryServiceModel
+                = $"{AutoMapper}Unable to map Category entity to CategoryServiceModel!";
         }
 
         /// <summary>
