@@ -86,6 +86,9 @@
 
             public const string UnableToMapCategoryServiceModelToCategoryViewModel
                 = "Unable to map CategoryServiceModel to CategoryViewModel!";
+
+            public const string UnableToMapCategoryServiceModelsToCategoryViewModels
+                = "Unable to map CategoryServiceModels to CategoryViewModels!";
         }
     }
 }

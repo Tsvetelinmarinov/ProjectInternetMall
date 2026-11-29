@@ -16,6 +16,19 @@ namespace EMall.Areas.Administration.Controllers
     ) : AdminCoreController
     {
         [HttpGet]
+        public async Task<IActionResult> Index()
+        {
+            var categoryServiceModels 
+                = await categoryService.GetAllCategoriesAsync();
+
+            var categoryViewModels
+                = mapper.Map<IEnumerable<CategoryViewModel>>(categoryServiceModels)
+                 ?? throw new WebException(UnableToMapCategoryServiceModelsToCategoryViewModels);
+
+            return View(categoryViewModels);
+        }
+
+        [HttpGet]
         public async Task<IActionResult> AddProduct()
         {
             var categoryServiceModels = await categoryService.GetAllCategoriesAsync();
