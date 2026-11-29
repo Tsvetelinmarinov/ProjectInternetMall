@@ -26,6 +26,9 @@ namespace EMall.Core.Services
             var productEntity = mapper.Map<Product>(productServiceModel)
                 ?? throw new ServiceException(UnableToMapProductServiceModelToProduct);
 
+            productEntity.CategoryId = productEntity.Category!.CategoryId;
+            productEntity.Category = null; //=> I left only the ID here, because ASP.NET will try to add the
+                                          //=> category as new one, and will throw an exception.
             try
             {
                 await productRepository.AddAsync(productEntity);
