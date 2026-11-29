@@ -57,7 +57,7 @@
             </a>
             <a class="adm-link @(ActiveController("Products"))" asp-area="Administration" asp-controller="Products">
                 Продукти
-                <span>@Model.Categories.Sum((category) => category.ProductsCount)</span>
+                <span class="adm-chip is-new">@Model.Categories.Sum((category) => category.ProductsCount)</span>
             </a>
         </nav>
 
