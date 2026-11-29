@@ -127,6 +127,7 @@ namespace EMall.Areas.Administration.Controllers
                                 Icon = productViewModel.Product.Category!.Icon
                             },
                             Description = productViewModel.Product.Description,
+                            ImageUrl = productViewModel.Product.ImageUrl,
                             Claims = productViewModel
                                 .Product
                                 .Claims
@@ -172,7 +173,8 @@ namespace EMall.Areas.Administration.Controllers
                     : new ProductViewModel
                     {
                         ProductName = orderProduct.Product.ProductName,
-                        Description = orderProduct.Product.Description,
+                        Description = orderProduct.Product.Description!,
+                        ImageUrl = orderProduct.Product.ImageUrl,
                         Claims = orderProduct.Product.Claims.Select(claim => new ProductClaimViewModel
                         {
                             ClaimName = claim.ClaimName,
@@ -180,7 +182,7 @@ namespace EMall.Areas.Administration.Controllers
                         }),
                         Price = orderProduct.Product.Price,
                         Category = orderProduct.Product.Category is null
-                            ? null
+                            ? null!
                             : new CategoryViewModel
                             {
                                 CategoryName = orderProduct.Product.Category.CategoryName,

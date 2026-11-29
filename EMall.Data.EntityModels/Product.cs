@@ -53,6 +53,12 @@ namespace EMall.Data.EntityModels
         public double Price { get; set; }
 
         /// <summary>
+        ///  Relative URL of the main product image.
+        /// </summary>
+        [StringLength(500)]
+        public string? ImageUrl { get; set; }
+
+        /// <summary>
         ///  Foreign key to table Categories -> CategoryId.
         /// </summary>
         [ForeignKey("Category")]

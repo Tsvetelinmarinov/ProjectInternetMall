@@ -34,6 +34,9 @@ namespace EMall.ViewModels
         )]
         public double Price { get; set; }
 
+        [StringLength(500)]
+        public string? ImageUrl { get; set; }
+
         [Required(ErrorMessage = CategoryIsRequired)]
         public required CategoryViewModel Category { get; set; }
     }

@@ -19,8 +19,9 @@
                     <form asp-area="Administration"
                           asp-controller="Products"
                           asp-action="AddProduct"
-                          method="post">
-                        <div asp-validation-summary="ModelOnly" class="text-danger-emphasis" role="alert"></div>
+                          method="post"
+                          enctype="multipart/form-data">
+                        <div asp-validation-summary="All" class="text-danger-emphasis" role="alert"></div>
 
                         <div class="row g-3">
                             <div class="col-12">
@@ -50,6 +51,17 @@
                                         <option value="@category.Value" selected="@(category.Value == Model?.Category?.CategoryName)">@category.Text</option>
                                     }
                                 </select>
+                            </div>
+
+                            <div class="col-12">
+                                <label for="imageFile" class="form-label fw-semibold text-muted">Снимка на продукта</label>
+                                <input id="imageFile"
+                                       name="imageFile"
+                                       type="file"
+                                       class="form-control"
+                                       accept="image/jpeg,image/png,image/webp"
+                                       required />
+                                <div class="form-text">JPEG, PNG или WEBP, максимум 5 MB.</div>
                             </div>
                         </div>
 

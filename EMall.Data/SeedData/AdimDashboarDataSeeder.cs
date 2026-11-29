@@ -59,6 +59,7 @@ public static class AdminDashboardDataSeeder
                 Description = "Лек лаптоп за работа, учене и ежедневни задачи.",
                 Price = 1499.99,
                 CategoryId = 1,
+                ImageUrl = "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=800&q=80",
                 Claims = [
                     new() { ClaimName = "Памет", ClaimValue = "16 GB RAM" },
                     new() { ClaimName = "Диск", ClaimValue = "512 GB SSD" },
@@ -76,6 +77,7 @@ public static class AdminDashboardDataSeeder
                 Description = "Гейминг лаптоп с бърз дисплей и мощна видеокарта.",
                 Price = 2499.99,
                 CategoryId = 1,
+                ImageUrl = "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=800&q=80",
                 Claims = [
                     new() { ClaimName = "Памет", ClaimValue = "16 GB RAM" },
                     new() { ClaimName = "Диск", ClaimValue = "1 TB SSD" },
@@ -93,6 +95,7 @@ public static class AdminDashboardDataSeeder
                 Description = "Смартфон с ярък дисплей и качествена камера.",
                 Price = 1799.99,
                 CategoryId = 2,
+                ImageUrl = "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=800&q=80",
                 Claims = [
                     new() { ClaimName = "Памет", ClaimValue = "256 GB" },
                     new() { ClaimName = "Дисплей", ClaimValue = "6,2 инча Dynamic AMOLED 2X, 120 Hz" },
@@ -110,6 +113,7 @@ public static class AdminDashboardDataSeeder
                 Description = "Практичен смартфон с голяма батерия и ясен екран.",
                 Price = 499.99,
                 CategoryId = 2,
+                ImageUrl = "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=800&q=80",
                 Claims = [
                     new() { ClaimName = "Памет", ClaimValue = "128 GB" },
                     new() { ClaimName = "Батерия", ClaimValue = "5110 mAh" },
@@ -127,6 +131,7 @@ public static class AdminDashboardDataSeeder
                 Description = "Гейминг мишка с прецизен сензор и програмируеми бутони.",
                 Price = 119.99,
                 CategoryId = 3,
+                ImageUrl = "https://images.unsplash.com/photo-1527814050087-3793815479db?auto=format&fit=crop&w=800&q=80",
                 Claims = [
                     new() { ClaimName = "Свързване", ClaimValue = "USB" },
                     new() { ClaimName = "Бутони", ClaimValue = "11 програмируеми" },
@@ -144,6 +149,7 @@ public static class AdminDashboardDataSeeder
                 Description = "Механична клавиатура с RGB подсветка за игри и работа.",
                 Price = 219.99,
                 CategoryId = 3,
+                ImageUrl = "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=800&q=80",
                 Claims = [
                     new() { ClaimName = "Свързване", ClaimValue = "USB-C" },
                     new() { ClaimName = "Подсветка", ClaimValue = "RGB с индивидуално осветяване на клавишите" },
@@ -161,6 +167,7 @@ public static class AdminDashboardDataSeeder
                 Description = "Безжични слушалки с активно шумопотискане и чист звук.",
                 Price = 699.99,
                 CategoryId = 4,
+                ImageUrl = "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80",
                 Claims = [
                     new() { ClaimName = "Свързване", ClaimValue = "Bluetooth" },
                     new() { ClaimName = "Шумопотискане", ClaimValue = "Активно с адаптивно управление" },
@@ -178,6 +185,7 @@ public static class AdminDashboardDataSeeder
                 Description = "Преносима Bluetooth тонколона с водоустойчив корпус.",
                 Price = 229.99,
                 CategoryId = 4,
+                ImageUrl = "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=800&q=80",
                 Claims = [
                     new() { ClaimName = "Свързване", ClaimValue = "Bluetooth" },
                     new() { ClaimName = "Защита", ClaimValue = "IP67 срещу прах и вода" },
@@ -195,6 +203,7 @@ public static class AdminDashboardDataSeeder
                 Description = "Вътрешна камера за наблюдение с въртене и нощен режим.",
                 Price = 89.99,
                 CategoryId = 5,
+                ImageUrl = "https://images.unsplash.com/photo-1557324232-b8917d3c3dcb?auto=format&fit=crop&w=800&q=80",
                 Claims = [
                     new() { ClaimName = "Резолюция", ClaimValue = "2K" },
                     new() { ClaimName = "Свързване", ClaimValue = "Wi-Fi 2,4 GHz" },
@@ -212,6 +221,7 @@ public static class AdminDashboardDataSeeder
                 Description = "Умна LED крушка, която се управлява през мобилно приложение.",
                 Price = 39.99,
                 CategoryId = 5,
+                ImageUrl = "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=800&q=80",
                 Claims = [
                     new() { ClaimName = "Цокъл", ClaimValue = "E27" },
                     new() { ClaimName = "Свързване", ClaimValue = "Bluetooth и Zigbee" },
@@ -229,6 +239,7 @@ public static class AdminDashboardDataSeeder
                 Description = "Компактно USB-C зарядно за телефон и други устройства.",
                 Price = 49.99,
                 CategoryId = 6,
+                ImageUrl = "https://images.unsplash.com/photo-1588508065123-287b28e013da?auto=format&fit=crop&w=800&q=80",
                 Claims = [
                     new() { ClaimName = "Мощност", ClaimValue = "30 W" },
                     new() { ClaimName = "Порт", ClaimValue = "USB-C" },
@@ -246,6 +257,7 @@ public static class AdminDashboardDataSeeder
                 Description = "Издръжлив USB-C кабел за зареждане и пренос на данни.",
                 Price = 19.99,
                 CategoryId = 6,
+                ImageUrl = "https://images.unsplash.com/photo-1588508065123-287b28e013da?auto=format&fit=crop&w=800&q=80",
                 Claims = [
                     new() { ClaimName = "Дължина", ClaimValue = "1 m" },
                     new() { ClaimName = "Конектор", ClaimValue = "USB-C към USB-C" },
@@ -272,7 +284,9 @@ public static class AdminDashboardDataSeeder
 
         foreach (var existingSeededProduct in existingSeededProducts)
         {
-            existingSeededProduct.Claims = seedProductsDictionary[existingSeededProduct.ProductName].Claims;
+            var seededProduct = seedProductsDictionary[existingSeededProduct.ProductName];
+            existingSeededProduct.Claims = seededProduct.Claims;
+            existingSeededProduct.ImageUrl = seededProduct.ImageUrl;
         }
 
         var existingSeededProductNames = existingSeededProducts
@@ -391,6 +405,7 @@ public static class AdminDashboardDataSeeder
             existingProduct.Description = seed.Description;
             existingProduct.Price = seed.Price;
             existingProduct.CategoryId = seed.CategoryId;
+            existingProduct.ImageUrl = GetCategoryImageUrl(seed.CategoryId);
             existingProduct.Claims = CreateClaims(seed);
         }
 
@@ -480,7 +495,20 @@ public static class AdminDashboardDataSeeder
             Description = seed.Description,
             Price = seed.Price,
             CategoryId = seed.CategoryId,
+            ImageUrl = GetCategoryImageUrl(seed.CategoryId),
             Claims = CreateClaims(seed)
+        };
+
+    private static string GetCategoryImageUrl(int categoryId)
+        => categoryId switch
+        {
+            1 => "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=800&q=80",
+            2 => "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=800&q=80",
+            3 => "https://images.unsplash.com/photo-1527814050087-3793815479db?auto=format&fit=crop&w=800&q=80",
+            4 => "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80",
+            5 => "https://images.unsplash.com/photo-1557324232-b8917d3c3dcb?auto=format&fit=crop&w=800&q=80",
+            6 => "https://images.unsplash.com/photo-1588508065123-287b28e013da?auto=format&fit=crop&w=800&q=80",
+            _ => "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=800&q=80"
         };
 
     private static IList<ProductClaim> CreateClaims(ProductSeed seed)
