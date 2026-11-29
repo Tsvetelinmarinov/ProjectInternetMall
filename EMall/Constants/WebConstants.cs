@@ -83,6 +83,9 @@
         {
             public const string UnableToMapProductViewModelToProductServiceModel
                 = "AutoMapper: Unable to map ProductViewModel to ProductServiceModel!";
+
+            public const string UnableToMapCategoryServiceModelToCategoryViewModel
+                = "Unable to map CategoryServiceModel to CategoryViewModel!";
         }
     }
 }

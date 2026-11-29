@@ -1,16 +1,24 @@
-﻿using EMall.Core.Services.Interfaces;
+﻿using AutoMapper;
+using EMall.Core.ServiceModels;
+using EMall.Core.Services.Interfaces;
+using EMall.Exceptions;
 using EMall.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using static EMall.Constants.WebConstants.ProductsController;
 
 namespace EMall.Areas.Administration.Controllers
 {
-    public class ProductsController(ICategoryService service) : AdminCoreController
+    public class ProductsController(
+        ICategoryService categoryService,
+        IProductService productService,
+        IMapper mapper
+    ) : AdminCoreController
     {
         [HttpGet]
         public async Task<IActionResult> AddProduct()
         {
-            var categoryServiceModels = await service.GetAllCategoriesAsync();
+            var categoryServiceModels = await categoryService.GetAllCategoriesAsync();
             
             IEnumerable<SelectListItem> categorySelectItems = categoryServiceModels
                     .Select((category) => new SelectListItem 
@@ -31,7 +39,32 @@ namespace EMall.Areas.Administration.Controllers
                 return View(productModel);
             }
 
-            return Ok();
-        }
+            // Add missing data of the category.
+            var currentCategoryServiceModel 
+                = await categoryService.FindByName(productModel.Category.CategoryName!);
+
+            var currentCategoryViewModel
+                = mapper.Map<CategoryViewModel>(currentCategoryServiceModel)
+                 ?? throw new WebException(UnableToMapCategoryServiceModelToCategoryViewModel);
+
+            // Complete the category mapping here manually.
+            productModel.Category = currentCategoryViewModel;
+
+            var productServiceModel
+                = mapper.Map<ProductServiceModel>(productModel)
+                  ?? throw new WebException(UnableToMapProductViewModelToProductServiceModel);
+
+            var successAdding = await productService.AddAsync(productServiceModel);
+
+            if (successAdding)
+            {
+                this.TempData["SuccessAddingOfProduct"] = $"Successfully added product '{productModel.ProductName}'!";
+                return RedirectToAction("Index", "AdminHome");
+            }
+            else
+            {
+                return BadRequest($"Product '{productModel.ProductName}' was not added! Something went wrong!");
+            }
+        } 
     }
 }
