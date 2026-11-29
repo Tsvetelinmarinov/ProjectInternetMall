@@ -5,6 +5,7 @@
     /// </summary>
     public class CategoryServiceModel
     {
+        public int CategoryId { get; set; }
         public required string CategoryName { get; set; }
         public required string CategoryDescription { get; set; }
         public required string Icon { get; set; }
