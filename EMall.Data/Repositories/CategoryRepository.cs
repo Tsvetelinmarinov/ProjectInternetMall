@@ -24,7 +24,8 @@ namespace EMall.Data.Repositories
         {
             return database
                 .Categories
-                .Include((category) => category.Products)
+                .Include(category => category.Products!)
+                .ThenInclude(product => product.Images)
                 .AsNoTrackingWithIdentityResolution()
                 .AsAsyncEnumerable()
                  ?? throw new DbException(NoCategoriesFromDb);
@@ -42,8 +43,9 @@ namespace EMall.Data.Repositories
             var categoryEntity = await database
                 .Categories
                 .AsNoTracking()
-                .Include((category) => category.Products)
-                .FirstOrDefaultAsync((category) => category.CategoryName == name)
+                .Include(category => category.Products)
+                    .ThenInclude(product => product.Images)
+                .FirstOrDefaultAsync(category => category.CategoryName == name)
                 ?? throw new DbException(NoSuchCategoryWithThatName);
 
             return categoryEntity;

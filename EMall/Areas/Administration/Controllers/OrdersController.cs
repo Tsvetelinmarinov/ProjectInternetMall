@@ -127,7 +127,7 @@ namespace EMall.Areas.Administration.Controllers
                                 Icon = productViewModel.Product.Category!.Icon
                             },
                             Description = productViewModel.Product.Description,
-                            ImageUrl = productViewModel.Product.ImageUrl,
+                            ImageUrls = productViewModel.Product.ImageUrls,
                             Claims = productViewModel
                                 .Product
                                 .Claims
@@ -174,7 +174,7 @@ namespace EMall.Areas.Administration.Controllers
                     {
                         ProductName = orderProduct.Product.ProductName,
                         Description = orderProduct.Product.Description!,
-                        ImageUrl = orderProduct.Product.ImageUrl,
+                        ImageUrls = orderProduct.Product.ImageUrls,
                         Claims = orderProduct.Product.Claims.Select(claim => new ProductClaimViewModel
                         {
                             ClaimName = claim.ClaimName,

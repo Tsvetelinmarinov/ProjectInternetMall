@@ -42,8 +42,10 @@ namespace EMall.Data.Repositories
                 .DbContext
                 .OrderProducts
                 .Where((orderProduct) => orderProduct.OrderId == order.OrderId)
-                .Include((orderProduct) => orderProduct.Product)
-                .ThenInclude((product) => product!.Category)
+                .Include(orderProduct => orderProduct.Product)
+                    .ThenInclude(product => product!.Images)
+                .Include(orderProduct => orderProduct.Product)
+                    .ThenInclude(product => product!.Category)
                 .ToList() 
                 ?? throw new DbException(NoSuchOrderOrProducts);
 

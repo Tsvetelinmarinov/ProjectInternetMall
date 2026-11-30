@@ -59,7 +59,7 @@ public static class AdminDashboardDataSeeder
                 Description = "Лек лаптоп за работа, учене и ежедневни задачи.",
                 Price = 1499.99,
                 CategoryId = 1,
-                ImageUrl = "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=800&q=80",
+                Images = CreateProductImages(1),
                 Claims = [
                     new() { ClaimName = "Памет", ClaimValue = "16 GB RAM" },
                     new() { ClaimName = "Диск", ClaimValue = "512 GB SSD" },
@@ -77,7 +77,7 @@ public static class AdminDashboardDataSeeder
                 Description = "Гейминг лаптоп с бърз дисплей и мощна видеокарта.",
                 Price = 2499.99,
                 CategoryId = 1,
-                ImageUrl = "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=800&q=80",
+                Images = CreateProductImages(1),
                 Claims = [
                     new() { ClaimName = "Памет", ClaimValue = "16 GB RAM" },
                     new() { ClaimName = "Диск", ClaimValue = "1 TB SSD" },
@@ -95,7 +95,7 @@ public static class AdminDashboardDataSeeder
                 Description = "Смартфон с ярък дисплей и качествена камера.",
                 Price = 1799.99,
                 CategoryId = 2,
-                ImageUrl = "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=800&q=80",
+                Images = CreateProductImages(2),
                 Claims = [
                     new() { ClaimName = "Памет", ClaimValue = "256 GB" },
                     new() { ClaimName = "Дисплей", ClaimValue = "6,2 инча Dynamic AMOLED 2X, 120 Hz" },
@@ -113,7 +113,7 @@ public static class AdminDashboardDataSeeder
                 Description = "Практичен смартфон с голяма батерия и ясен екран.",
                 Price = 499.99,
                 CategoryId = 2,
-                ImageUrl = "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=800&q=80",
+                Images = CreateProductImages(2),
                 Claims = [
                     new() { ClaimName = "Памет", ClaimValue = "128 GB" },
                     new() { ClaimName = "Батерия", ClaimValue = "5110 mAh" },
@@ -131,7 +131,7 @@ public static class AdminDashboardDataSeeder
                 Description = "Гейминг мишка с прецизен сензор и програмируеми бутони.",
                 Price = 119.99,
                 CategoryId = 3,
-                ImageUrl = "https://images.unsplash.com/photo-1527814050087-3793815479db?auto=format&fit=crop&w=800&q=80",
+                Images = CreateProductImages(3),
                 Claims = [
                     new() { ClaimName = "Свързване", ClaimValue = "USB" },
                     new() { ClaimName = "Бутони", ClaimValue = "11 програмируеми" },
@@ -149,7 +149,7 @@ public static class AdminDashboardDataSeeder
                 Description = "Механична клавиатура с RGB подсветка за игри и работа.",
                 Price = 219.99,
                 CategoryId = 3,
-                ImageUrl = "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=800&q=80",
+                Images = CreateProductImages(3),
                 Claims = [
                     new() { ClaimName = "Свързване", ClaimValue = "USB-C" },
                     new() { ClaimName = "Подсветка", ClaimValue = "RGB с индивидуално осветяване на клавишите" },
@@ -167,7 +167,7 @@ public static class AdminDashboardDataSeeder
                 Description = "Безжични слушалки с активно шумопотискане и чист звук.",
                 Price = 699.99,
                 CategoryId = 4,
-                ImageUrl = "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80",
+                Images = CreateProductImages(4),
                 Claims = [
                     new() { ClaimName = "Свързване", ClaimValue = "Bluetooth" },
                     new() { ClaimName = "Шумопотискане", ClaimValue = "Активно с адаптивно управление" },
@@ -185,7 +185,7 @@ public static class AdminDashboardDataSeeder
                 Description = "Преносима Bluetooth тонколона с водоустойчив корпус.",
                 Price = 229.99,
                 CategoryId = 4,
-                ImageUrl = "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=800&q=80",
+                Images = CreateProductImages(4),
                 Claims = [
                     new() { ClaimName = "Свързване", ClaimValue = "Bluetooth" },
                     new() { ClaimName = "Защита", ClaimValue = "IP67 срещу прах и вода" },
@@ -203,7 +203,7 @@ public static class AdminDashboardDataSeeder
                 Description = "Вътрешна камера за наблюдение с въртене и нощен режим.",
                 Price = 89.99,
                 CategoryId = 5,
-                ImageUrl = "https://images.unsplash.com/photo-1557324232-b8917d3c3dcb?auto=format&fit=crop&w=800&q=80",
+                Images = CreateProductImages(5),
                 Claims = [
                     new() { ClaimName = "Резолюция", ClaimValue = "2K" },
                     new() { ClaimName = "Свързване", ClaimValue = "Wi-Fi 2,4 GHz" },
@@ -221,7 +221,7 @@ public static class AdminDashboardDataSeeder
                 Description = "Умна LED крушка, която се управлява през мобилно приложение.",
                 Price = 39.99,
                 CategoryId = 5,
-                ImageUrl = "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=800&q=80",
+                Images = CreateProductImages(5),
                 Claims = [
                     new() { ClaimName = "Цокъл", ClaimValue = "E27" },
                     new() { ClaimName = "Свързване", ClaimValue = "Bluetooth и Zigbee" },
@@ -239,7 +239,7 @@ public static class AdminDashboardDataSeeder
                 Description = "Компактно USB-C зарядно за телефон и други устройства.",
                 Price = 49.99,
                 CategoryId = 6,
-                ImageUrl = "https://images.unsplash.com/photo-1588508065123-287b28e013da?auto=format&fit=crop&w=800&q=80",
+                Images = CreateProductImages(6),
                 Claims = [
                     new() { ClaimName = "Мощност", ClaimValue = "30 W" },
                     new() { ClaimName = "Порт", ClaimValue = "USB-C" },
@@ -257,7 +257,7 @@ public static class AdminDashboardDataSeeder
                 Description = "Издръжлив USB-C кабел за зареждане и пренос на данни.",
                 Price = 19.99,
                 CategoryId = 6,
-                ImageUrl = "https://images.unsplash.com/photo-1588508065123-287b28e013da?auto=format&fit=crop&w=800&q=80",
+                Images = CreateProductImages(6),
                 Claims = [
                     new() { ClaimName = "Дължина", ClaimValue = "1 m" },
                     new() { ClaimName = "Конектор", ClaimValue = "USB-C към USB-C" },
@@ -277,6 +277,7 @@ public static class AdminDashboardDataSeeder
         // Find existing baseline products so missing seed data can be added safely.
         var existingSeededProducts = await dbContext
             .Products
+            .Include(product => product.Images)
             .Where(product => seededProductNames.Contains(product.ProductName))
             .ToListAsync();
 
@@ -286,7 +287,13 @@ public static class AdminDashboardDataSeeder
         {
             var seededProduct = seedProductsDictionary[existingSeededProduct.ProductName];
             existingSeededProduct.Claims = seededProduct.Claims;
-            existingSeededProduct.ImageUrl = seededProduct.ImageUrl;
+            existingSeededProduct.Images = seededProduct.Images
+                .Select(image => new ProductImage
+                {
+                    ImageUrl = image.ImageUrl,
+                    DisplayOrder = image.DisplayOrder
+                })
+                .ToList();
         }
 
         var existingSeededProductNames = existingSeededProducts
@@ -389,6 +396,7 @@ public static class AdminDashboardDataSeeder
 
         var productsByName = await dbContext
             .Products
+            .Include(product => product.Images)
             .Where(product => productNames.Contains(product.ProductName))
             .ToDictionaryAsync(product => product.ProductName);
 
@@ -405,7 +413,7 @@ public static class AdminDashboardDataSeeder
             existingProduct.Description = seed.Description;
             existingProduct.Price = seed.Price;
             existingProduct.CategoryId = seed.CategoryId;
-            existingProduct.ImageUrl = GetCategoryImageUrl(seed.CategoryId);
+            existingProduct.Images = CreateProductImages(seed.CategoryId);
             existingProduct.Claims = CreateClaims(seed);
         }
 
@@ -495,20 +503,65 @@ public static class AdminDashboardDataSeeder
             Description = seed.Description,
             Price = seed.Price,
             CategoryId = seed.CategoryId,
-            ImageUrl = GetCategoryImageUrl(seed.CategoryId),
+            Images = CreateProductImages(seed.CategoryId),
             Claims = CreateClaims(seed)
         };
 
-    private static string GetCategoryImageUrl(int categoryId)
+    private static List<ProductImage> CreateProductImages(int categoryId)
+        => GetCategoryImageUrls(categoryId)
+            .Select((imageUrl, index) => new ProductImage
+            {
+                ImageUrl = imageUrl,
+                DisplayOrder = index + 1
+            })
+            .ToList();
+
+    private static string[] GetCategoryImageUrls(int categoryId)
         => categoryId switch
         {
-            1 => "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=800&q=80",
-            2 => "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=800&q=80",
-            3 => "https://images.unsplash.com/photo-1527814050087-3793815479db?auto=format&fit=crop&w=800&q=80",
-            4 => "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80",
-            5 => "https://images.unsplash.com/photo-1557324232-b8917d3c3dcb?auto=format&fit=crop&w=800&q=80",
-            6 => "https://images.unsplash.com/photo-1588508065123-287b28e013da?auto=format&fit=crop&w=800&q=80",
-            _ => "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=800&q=80"
+            1 => [
+                "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=800&q=80",
+                "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=800&q=80",
+                "https://images.unsplash.com/photo-1593642632823-8f785ba67e45?auto=format&fit=crop&w=800&q=80",
+                "https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?auto=format&fit=crop&w=800&q=80",
+                "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=800&q=80"
+            ],
+            2 => [
+                "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=800&q=80",
+                "https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=800&q=80",
+                "https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?auto=format&fit=crop&w=800&q=80",
+                "https://images.unsplash.com/photo-1510557880182-3d4d3cba35a5?auto=format&fit=crop&w=800&q=80",
+                "https://images.unsplash.com/photo-1512499617640-c74ae3a79d37?auto=format&fit=crop&w=800&q=80"
+            ],
+            3 => [
+                "https://images.unsplash.com/photo-1527814050087-3793815479db?auto=format&fit=crop&w=800&q=80",
+                "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=800&q=80",
+                "https://images.unsplash.com/photo-1593305841991-05c297ba4575?auto=format&fit=crop&w=800&q=80",
+                "https://images.unsplash.com/photo-1592840496694-26d035b52b48?auto=format&fit=crop&w=800&q=80",
+                "https://images.unsplash.com/photo-1593640408182-31c70c8268f5?auto=format&fit=crop&w=800&q=80"
+            ],
+            4 => [
+                "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80",
+                "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=800&q=80",
+                "https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=800&q=80",
+                "https://images.unsplash.com/photo-1484704849700-f032a568e944?auto=format&fit=crop&w=800&q=80",
+                "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=800&q=80"
+            ],
+            5 => [
+                "https://images.unsplash.com/photo-1557324232-b8917d3c3dcb?auto=format&fit=crop&w=800&q=80",
+                "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=800&q=80",
+                "https://images.unsplash.com/photo-1558002038-1055907df827?auto=format&fit=crop&w=800&q=80",
+                "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=800&q=80",
+                "https://images.unsplash.com/photo-1558008258-3256797b43f3?auto=format&fit=crop&w=800&q=80"
+            ],
+            6 => [
+                "https://images.unsplash.com/photo-1588508065123-287b28e013da?auto=format&fit=crop&w=800&q=80",
+                "https://images.unsplash.com/photo-1583394838336-acd977736f90?auto=format&fit=crop&w=800&q=80",
+                "https://images.unsplash.com/photo-1612815154858-60aa4c59eaa6?auto=format&fit=crop&w=800&q=80",
+                "https://images.unsplash.com/photo-1609592806596-b43bada2f9b5?auto=format&fit=crop&w=800&q=80",
+                "https://images.unsplash.com/photo-1601524909162-ae8725290836?auto=format&fit=crop&w=800&q=80"
+            ],
+            _ => GetCategoryImageUrls(1)
         };
 
     private static IList<ProductClaim> CreateClaims(ProductSeed seed)

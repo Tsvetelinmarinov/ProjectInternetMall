@@ -54,14 +54,22 @@
                             </div>
 
                             <div class="col-12">
-                                <label for="imageFile" class="form-label fw-semibold text-muted">Снимка на продукта</label>
-                                <input id="imageFile"
-                                       name="imageFile"
-                                       type="file"
-                                       class="form-control"
-                                       accept="image/jpeg,image/png,image/webp"
-                                       required />
-                                <div class="form-text">JPEG, PNG или WEBP, максимум 5 MB.</div>
+                                <label class="form-label fw-semibold text-muted">Снимки на продукта</label>
+                                <div class="row g-2">
+                                    @for (var index = 0; index < 5; index++)
+                                    {
+                                        <div class="col-12 col-md-6">
+                                            <label for="imageFile-@index" class="form-label">Снимка @(index + 1)</label>
+                                            <input id="imageFile-@index"
+                                                   name="imageFiles"
+                                                   type="file"
+                                                   class="form-control"
+                                                   accept="image/jpeg,image/png,image/webp"
+                                                   required />
+                                        </div>
+                                    }
+                                </div>
+                                <div class="form-text">Качи точно 5 снимки. Формати JPEG, PNG или WEBP, до 5 MB всяка.</div>
                             </div>
                         </div>
 

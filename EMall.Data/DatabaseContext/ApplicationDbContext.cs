@@ -9,6 +9,7 @@ namespace EMall.Data.DatabaseContext
         : IdentityDbContext<ApplicationUser>(options)
     {
         public virtual DbSet<Product> Products { get; set; }
+        public virtual DbSet<ProductImage> ProductImages { get; set; }
         public virtual DbSet<Category> Categories { get; set; }
         public virtual DbSet<Order> Orders { get; set; }
         public virtual DbSet<OrderProduct> OrderProducts { get; set; }
@@ -24,6 +25,10 @@ namespace EMall.Data.DatabaseContext
 
             builder.Entity<Product>()
                    .HasIndex(product => product.ProductName)
+                   .IsUnique();
+
+            builder.Entity<ProductImage>()
+                   .HasIndex(image => new { image.ProductId, image.DisplayOrder })
                    .IsUnique();
 
             builder.Entity<Product>()

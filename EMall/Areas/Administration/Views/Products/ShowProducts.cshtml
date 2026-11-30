@@ -31,12 +31,32 @@
             {
                 <div class="col">
                     <div class="card h-100 shadow-sm">
-                        @if (!string.IsNullOrWhiteSpace(product.ImageUrl))
+                        @{ var imageUrls = product.ImageUrls.ToList(); }
+                        @if (imageUrls.Count > 0)
                         {
-                            <img src="@product.ImageUrl"
-                                 class="card-img-top"
-                                 alt="@product.ProductName"
-                                 style="height: 200px; object-fit: cover;" />
+                            var carouselId = $"product-images-{product.ProductId}";
+                            <div id="@carouselId" class="carousel slide" data-bs-ride="false">
+                                <div class="carousel-inner">
+                                    @for (var imageIndex = 0; imageIndex < imageUrls.Count; imageIndex++)
+                                    {
+                                        <div class="carousel-item @(imageIndex == 0 ? "active" : string.Empty)">
+                                            <img src="@imageUrls[imageIndex]"
+                                                 class="d-block w-100"
+                                                 alt="@product.ProductName — снимка @(imageIndex + 1)"
+                                                 style="height: 200px; object-fit: cover;" />
+                                        </div>
+                                    }
+                                </div>
+                                @if (imageUrls.Count > 1)
+                                {
+                                    <button class="carousel-control-prev" type="button" data-bs-target="#@carouselId" data-bs-slide="prev" aria-label="Предишна снимка">
+                                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                                    </button>
+                                    <button class="carousel-control-next" type="button" data-bs-target="#@carouselId" data-bs-slide="next" aria-label="Следваща снимка">
+                                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                                    </button>
+                                }
+                            </div>
                         }
                         else
                         {

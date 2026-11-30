@@ -48,7 +48,7 @@ namespace EMall.Areas.Administration.Controllers
         [HttpPost]
         public async Task<IActionResult> AddProduct(
             [FromForm] ProductViewModel productModel,
-            IFormFile? imageFile)
+            IFormFile[]? imageFiles)
         {
             if (this.ModelState.IsValid is false)
             {
@@ -56,71 +56,70 @@ namespace EMall.Areas.Administration.Controllers
                 return View(productModel);
             }
 
-            if (imageFile is null || imageFile.Length == 0)
+            if (imageFiles is null || imageFiles.Length != 5 || imageFiles.Any(file => file.Length == 0))
             {
-                this.ModelState.AddModelError(nameof(imageFile), ChoosePictureForTheProduct);
+                this.ModelState.AddModelError(nameof(imageFiles), "Качете точно пет снимки на продукта!");
                 await this.FillViewBagWithCategriesCastedAsSelectItems();
                 return View(productModel);
             }
 
-            const long maxImageSize = 5 * 1024 * 1024; //=> 5 MB max image size.
-
+            const long maxImageSize = 5 * 1024 * 1024;
             var allowedExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
             {
                 ".jpg", ".jpeg", ".png", ".webp"
             };
-
             var allowedContentTypes = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
             {
                 "image/jpeg", "image/png", "image/webp"
             };
 
-            var extension = Path.GetExtension(imageFile.FileName);
-
-            bool isNotValidImage =
-                imageFile.Length > maxImageSize ||
-                allowedExtensions.Contains(extension) is false ||
-                allowedContentTypes.Contains(imageFile.ContentType) is false;
-
-            if (isNotValidImage){
-                this.ModelState.AddModelError(nameof(imageFile),InvalidPicture);
+            if (imageFiles.Any(file =>
+                file.Length > maxImageSize
+                || !allowedExtensions.Contains(Path.GetExtension(file.FileName))
+                || !allowedContentTypes.Contains(file.ContentType)))
+            {
+                this.ModelState.AddModelError(
+                    nameof(imageFiles),
+                    "Всяка снимка трябва да е JPEG, PNG или WEBP и да е до 5 MB!"
+                );
                 await this.FillViewBagWithCategriesCastedAsSelectItems();
                 return View(productModel);
             }
 
-            string? savedImageUrl = null;
-            string? savedImagePath = null;
+            var currentCategoryServiceModel
+                = await categoryService.FindByName(productModel.Category.CategoryName!);
+            productModel.Category = mapper.Map<CategoryViewModel>(currentCategoryServiceModel)
+                ?? throw new WebException(UnableToMapCategoryServiceModelToCategoryViewModel);
+
+            var savedImageUrls = new List<string>(5);
+            var savedImagePaths = new List<string>(5);
 
             try
             {
                 var imagesFolder = Path.Combine(environment.WebRootPath, "images", "products");
                 Directory.CreateDirectory(imagesFolder);
 
-                var fileName = $"{Guid.NewGuid():N}{extension.ToLowerInvariant()}";
-                savedImagePath = Path.Combine(imagesFolder, fileName);
-                await using var imageStream = System.IO.File.Create(savedImagePath);
-                await imageFile.CopyToAsync(imageStream);
-                savedImageUrl = $"/images/products/{fileName}";
+                foreach (var imageFile in imageFiles)
+                {
+                    var extension = Path.GetExtension(imageFile.FileName).ToLowerInvariant();
+                    var fileName = $"{Guid.NewGuid():N}{extension}";
+                    var imagePath = Path.Combine(imagesFolder, fileName);
+                    savedImagePaths.Add(imagePath);
+
+                    await using var imageStream = System.IO.File.Create(imagePath);
+                    await imageFile.CopyToAsync(imageStream);
+                    savedImageUrls.Add($"/images/products/{fileName}");
+                }
             }
             catch (IOException)
             {
-                this.ModelState.AddModelError(nameof(imageFile), PictureCannotBeSaved);
+                DeleteSavedImageFiles(savedImagePaths);
+                this.ModelState.AddModelError(nameof(imageFiles), PictureCannotBeSaved);
                 await this.FillViewBagWithCategriesCastedAsSelectItems();
                 return View(productModel);
             }
 
-            // Add missing data of the category.
-            var currentCategoryServiceModel 
-                = await categoryService.FindByName(productModel.Category.CategoryName!);
-
-            var currentCategoryViewModel
-                = mapper.Map<CategoryViewModel>(currentCategoryServiceModel)
-                 ?? throw new WebException(UnableToMapCategoryServiceModelToCategoryViewModel);
-
-            // Complete the category mapping here manually + image relative URI mapping.
-            productModel.Category = currentCategoryViewModel;
-            productModel.ImageUrl = savedImageUrl;
-
+            productModel.ImageUrls = savedImageUrls;
             var productServiceModel
                 = mapper.Map<ProductServiceModel>(productModel)
                   ?? throw new WebException(UnableToMapProductViewModelToProductServiceModel);
@@ -132,18 +131,12 @@ namespace EMall.Areas.Administration.Controllers
                 this.TempData["SuccessAddingOfProduct"] = $"Successfully added product '{productModel.ProductName}'!";
                 return RedirectToAction("Index", "AdminHome");
             }
-            else
-            {
-                if (savedImagePath is not null)
-                {
-                    System.IO.File.Delete(savedImagePath);
-                }
 
-                this.TempData["UnsuccessfullAddingOfProduct"] 
-                    = $"Product '{productModel.ProductName}' was not added! Something went wrong!";
+            DeleteSavedImageFiles(savedImagePaths);
+            this.TempData["UnsuccessfullAddingOfProduct"]
+                = $"Product '{productModel.ProductName}' was not added! Something went wrong!";
 
-                return RedirectToAction("Index", "AdminHome");
-            }
+            return RedirectToAction("Index", "AdminHome");
         }
 
         [HttpGet]
@@ -171,6 +164,17 @@ namespace EMall.Areas.Administration.Controllers
         }
 
         #region Private Functionality
+
+        private static void DeleteSavedImageFiles(IEnumerable<string> imagePaths)
+        {
+            foreach (var imagePath in imagePaths)
+            {
+                if (System.IO.File.Exists(imagePath))
+                {
+                    System.IO.File.Delete(imagePath);
+                }
+            }
+        }
 
         private async Task FillViewBagWithCategriesCastedAsSelectItems()
         {
