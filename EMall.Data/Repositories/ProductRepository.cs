@@ -15,6 +15,33 @@ namespace EMall.Data.Repositories
         RepositoryBase<Product>(dbContext),
         IProductRepository
     {
+        public async Task<IEnumerable<string>> UpdateAsync(Product product, bool replaceImages)
+        {
+            var existingProduct = await this.DbContext.Products
+                .Include(current => current.Images)
+                .FirstOrDefaultAsync(current => current.ProductId == product.ProductId)
+                ?? throw new DbException(NoSuchProductInDb);
+
+            existingProduct.ProductName = product.ProductName;
+            existingProduct.Description = product.Description;
+            existingProduct.Price = product.Price;
+            existingProduct.CategoryId = product.CategoryId;
+            existingProduct.Claims = product.Claims;
+
+            string[] oldImageUrls = [];
+            if (replaceImages)
+            {
+                oldImageUrls = existingProduct.Images
+                    .Select(image => image.ImageUrl)
+                    .ToArray();
+                this.DbContext.ProductImages.RemoveRange(existingProduct.Images);
+                existingProduct.Images = product.Images;
+            }
+
+            await this.DbContext.SaveChangesAsync();
+            return oldImageUrls;
+        }
+
         /// <summary>
         ///  Deletes product from the database and
         ///  returns collection of five image urls for future deliting.

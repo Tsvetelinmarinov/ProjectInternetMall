@@ -87,11 +87,12 @@
 
                         <div class="card-footer bg-white border-top-0 pb-3">
                             <div class="d-grid gap-2">
-                                <a asp-controller="Product"
+                                <a asp-area="Administration"
+                                   asp-controller="Products"
                                    asp-action="Details"
-                                   asp-route-productId="@product.ProductId"
+                                   asp-route-id="@product.ProductId"
                                    class="btn btn-outline-primary">
-                                    Преглед и редакция
+                                    Преглед
                                 </a>
                                 <form asp-controller="Products" asp-action="Delete" asp-route-productId="@product.ProductId" method="post">
                                     <input type="hidden" name="productId" value="@product.ProductId" />

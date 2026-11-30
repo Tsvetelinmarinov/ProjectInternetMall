@@ -40,6 +40,26 @@ namespace EMall.Core.Services
             }
         }
 
+        public async Task<IEnumerable<string>> UpdateAsync(ProductServiceModel productServiceModel, bool replaceImages)
+        {
+            ArgumentNullException.ThrowIfNull(productServiceModel);
+
+            var productEntity = mapper.Map<Product>(productServiceModel)
+                ?? throw new ServiceException(UnableToMapProductServiceModelToProduct);
+
+            productEntity.CategoryId = productServiceModel.Category?.CategoryId
+                ?? throw new ServiceException("A product category is required for update.");
+            productEntity.Claims = productServiceModel.Claims
+                .Select(claim => new ProductClaim
+                {
+                    ClaimName = claim.ClaimName,
+                    ClaimValue = claim.ClaimValue
+                })
+                .ToList();
+
+            return await productRepository.UpdateAsync(productEntity, replaceImages);
+        }
+
         /// <summary>
         ///  Deletes product from the database.
         /// </summary>

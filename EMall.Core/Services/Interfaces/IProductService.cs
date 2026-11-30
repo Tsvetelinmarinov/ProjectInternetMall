@@ -16,6 +16,8 @@ namespace EMall.Core.Services.Interfaces
         /// <returns>True - if successfully added entity, otherwise return False</returns>
         Task<bool> AddAsync(ProductServiceModel? productServiceModel);
 
+        Task<IEnumerable<string>> UpdateAsync(ProductServiceModel productServiceModel, bool replaceImages);
+
         /// <summary>
         ///  Deletes product from the database.
         /// </summary>

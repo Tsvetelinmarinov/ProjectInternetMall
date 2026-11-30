@@ -176,12 +176,199 @@ namespace EMall.Areas.Administration.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Details([FromRoute] int? productId)
+        public async Task<IActionResult> Details([FromRoute] int? id)
         {
-            return Ok();
+            if (id is null or <= 0)
+            {
+                return NotFound();
+            }
+
+            var categories = await categoryService.GetAllCategoriesAsync();
+
+            var (Product, Category) = categories
+                .SelectMany(category =>
+                    (category.Products ?? []).Select(
+                        product => (Product: product, Category: category)
+                    )
+                )
+                .FirstOrDefault(item => item.Product.ProductId == id.Value);
+
+            if (Product is null)
+            {
+                return NotFound();
+            }
+
+            var productViewModel = mapper.Map<ProductViewModel>(Product)
+                ?? throw new WebException(UnableToMapProductServiceModelToProductViewModel);
+
+            productViewModel.Category = mapper.Map<CategoryViewModel>(Category)
+                ?? throw new WebException(UnableToMapCategoryServiceModelToCategoryViewModel);
+
+            await this.FillViewBagWithCategriesCastedAsSelectItems();
+            return View(productViewModel);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Details(
+            [FromRoute] int id,
+            [FromForm] ProductViewModel productModel,
+            IFormFile[]? imageFiles)
+        {
+            if (id <= 0)
+            {
+                return NotFound();
+            }
+
+            productModel.ProductId = id;
+            var existingProduct = await GetProductViewModel(id);
+            if (existingProduct is null)
+            {
+                return NotFound();
+            }
+
+            var selectedImageFiles = imageFiles?.Where(file => file.Length > 0).ToArray() ?? [];
+            if (selectedImageFiles.Length is > 0 and not 5)
+            {
+                this.ModelState.AddModelError(nameof(imageFiles), "За подмяна качете точно пет снимки.");
+            }
+
+            if (selectedImageFiles.Length == 5 && !AreValidProductImages(selectedImageFiles))
+            {
+                this.ModelState.AddModelError(
+                    nameof(imageFiles),
+                    "Всяка снимка трябва да е JPEG, PNG или WEBP и да е до 5 MB."
+                );
+            }
+
+            var categories = (await categoryService.GetAllCategoriesAsync()).ToList();
+            var selectedCategory = categories.FirstOrDefault(category =>
+                string.Equals(category.CategoryName, productModel.Category?.CategoryName, StringComparison.Ordinal));
+
+            if (selectedCategory is null)
+            {
+                this.ModelState.AddModelError("Category.CategoryName", "Изберете валидна категория.");
+            }
+
+            if (!this.ModelState.IsValid)
+            {
+                productModel.ImageUrls = existingProduct.ImageUrls;
+                productModel.Category = existingProduct.Category;
+                await this.FillViewBagWithCategriesCastedAsSelectItems();
+                return View(productModel);
+            }
+
+            productModel.Category = mapper.Map<CategoryViewModel>(selectedCategory!)
+                ?? throw new WebException(UnableToMapCategoryServiceModelToCategoryViewModel);
+
+            var uploadedImageUrls = new List<string>(selectedImageFiles.Length);
+            var uploadedImagePaths = new List<string>(selectedImageFiles.Length);
+            var replaceImages = selectedImageFiles.Length == 5;
+
+            if (replaceImages)
+            {
+                try
+                {
+                    var imagesFolder = Path.Combine(environment.WebRootPath, "images", "products");
+                    Directory.CreateDirectory(imagesFolder);
+
+                    foreach (var imageFile in selectedImageFiles)
+                    {
+                        var extension = Path.GetExtension(imageFile.FileName).ToLowerInvariant();
+                        var fileName = $"{Guid.NewGuid():N}{extension}";
+                        var imagePath = Path.Combine(imagesFolder, fileName);
+                        uploadedImagePaths.Add(imagePath);
+
+                        await using var imageStream = System.IO.File.Create(imagePath);
+                        await imageFile.CopyToAsync(imageStream);
+                        uploadedImageUrls.Add($"/images/products/{fileName}");
+                    }
+                }
+                catch (IOException)
+                {
+                    DeleteSavedImageFiles(uploadedImagePaths);
+                    this.ModelState.AddModelError(nameof(imageFiles), PictureCannotBeSaved);
+                    productModel.ImageUrls = existingProduct.ImageUrls;
+                    await this.FillViewBagWithCategriesCastedAsSelectItems();
+                    return View(productModel);
+                }
+
+                productModel.ImageUrls = uploadedImageUrls;
+            }
+            else
+            {
+                productModel.ImageUrls = existingProduct.ImageUrls;
+            }
+
+            var productServiceModel = mapper.Map<ProductServiceModel>(productModel)
+                ?? throw new WebException(UnableToMapProductViewModelToProductServiceModel);
+
+            IEnumerable<string> oldImageUrls;
+            try
+            {
+                oldImageUrls = await productService.UpdateAsync(productServiceModel, replaceImages);
+            }
+            catch
+            {
+                DeleteSavedImageFiles(uploadedImagePaths);
+                throw;
+            }
+
+            if (replaceImages)
+            {
+                var failedDeletes = DeleteLocalProductImages(oldImageUrls);
+                if (failedDeletes > 0)
+                {
+                    this.TempData["ImageCleanupWarning"] =
+                        $"Промените са запазени, но {failedDeletes} стари снимки не можаха да бъдат премахнати от сървъра.";
+                }
+            }
+
+            this.TempData["ProductUpdateSuccess"] = "Промените по продукта са запазени.";
+            return RedirectToAction(nameof(Details), new { id });
         }
 
         #region Private Functionality
+
+        private async Task<ProductViewModel?> GetProductViewModel(int productId)
+        {
+            var categories = await categoryService.GetAllCategoriesAsync();
+            var productWithCategory = categories
+                .SelectMany(category => (category.Products ?? [])
+                    .Select(product => (Product: product, Category: category)))
+                .FirstOrDefault(item => item.Product.ProductId == productId);
+
+            if (productWithCategory.Product is null)
+            {
+                return null;
+            }
+
+            var productViewModel = mapper.Map<ProductViewModel>(productWithCategory.Product)
+                ?? throw new WebException(UnableToMapProductServiceModelToProductViewModel);
+
+            productViewModel.Category = mapper.Map<CategoryViewModel>(productWithCategory.Category)
+                ?? throw new WebException(UnableToMapCategoryServiceModelToCategoryViewModel);
+
+            return productViewModel;
+        }
+
+        private static bool AreValidProductImages(IEnumerable<IFormFile> imageFiles)
+        {
+            const long maxImageSize = 5 * 1024 * 1024;
+            var allowedExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                ".jpg", ".jpeg", ".png", ".webp"
+            };
+            var allowedContentTypes = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                "image/jpeg", "image/png", "image/webp"
+            };
+
+            return imageFiles.All(file =>
+                file.Length <= maxImageSize
+                && allowedExtensions.Contains(Path.GetExtension(file.FileName))
+                && allowedContentTypes.Contains(file.ContentType));
+        }
 
         private static void DeleteSavedImageFiles(IEnumerable<string> imagePaths)
         {

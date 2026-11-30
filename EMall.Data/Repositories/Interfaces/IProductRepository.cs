@@ -8,6 +8,8 @@ namespace EMall.Data.Repositories.Interfaces
     /// </summary>
     public interface IProductRepository : IBaseRepository<Product>
     {
+        Task<IEnumerable<string>> UpdateAsync(Product product, bool replaceImages);
+
         /// <summary>
         ///  Deletes product from the database and
         ///  returns collection of five image urls for future deliting.

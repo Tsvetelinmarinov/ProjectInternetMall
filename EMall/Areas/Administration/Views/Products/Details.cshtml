@@ -1,0 +1,163 @@
+﻿@model ProductViewModel
+
+@{
+    Layout = "~/Areas/Administration/Views/Shared/_AdminOrdersLayout.cshtml";
+    ViewData["Title"] = $"Редакция на {Model.ProductName}";
+    var imageUrls = Model.ImageUrls.ToList();
+    var claims = Model.Claims.ToList();
+    IEnumerable<SelectListItem> categories = (IEnumerable<SelectListItem>)ViewBag.Categories;
+}
+
+<div class="container-fluid px-0">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <p class="text-muted small mb-1">Продукти / Редакция</p>
+            <h1 class="adm-title">@ViewData["Title"]</h1>
+        </div>
+        <a asp-area="Administration" asp-controller="Products" asp-action="ShowProducts"
+           asp-route-categoryId="@Model.Category.CategoryId" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Назад към продуктите
+        </a>
+    </div>
+
+    @if (TempData["ProductUpdateSuccess"] is string successMessage)
+    {
+        <div class="alert alert-success" role="status">@successMessage</div>
+    }
+    @if (TempData["ImageCleanupWarning"] is string cleanupWarning)
+    {
+        <div class="alert alert-warning" role="alert">@cleanupWarning</div>
+    }
+
+    <form asp-area="Administration" asp-controller="Products" asp-action="Details"
+          asp-route-id="@Model.ProductId" method="post" enctype="multipart/form-data">
+        <div asp-validation-summary="All" class="text-danger"></div>
+        <input type="hidden" asp-for="ProductId" />
+
+        <div class="row g-4 align-items-start">
+            <div class="col-12 col-xl-7">
+                <section class="card border-0 shadow-sm mb-4" aria-label="Снимки на продукта">
+                    @if (imageUrls.Count > 0)
+                    {
+                        var carouselId = $"product-details-{Model.ProductId}";
+                        <div id="@carouselId" class="carousel slide">
+                            <div class="carousel-inner rounded-top">
+                                @for (var index = 0; index < imageUrls.Count; index++)
+                                {
+                                    <div class="carousel-item @(index == 0 ? "active" : string.Empty)">
+                                        <img src="@imageUrls[index]" class="d-block w-100"
+                                             alt="@Model.ProductName — снимка @(index + 1)"
+                                             style="height: clamp(260px, 45vw, 500px); object-fit: contain; background: #fff;" />
+                                    </div>
+                                }
+                            </div>
+                            @if (imageUrls.Count > 1)
+                            {
+                                <button class="carousel-control-prev" type="button" data-bs-target="#@carouselId" data-bs-slide="prev" aria-label="Предишна снимка">
+                                    <span class="carousel-control-prev-icon bg-dark rounded-circle p-3" aria-hidden="true"></span>
+                                </button>
+                                <button class="carousel-control-next" type="button" data-bs-target="#@carouselId" data-bs-slide="next" aria-label="Следваща снимка">
+                                    <span class="carousel-control-next-icon bg-dark rounded-circle p-3" aria-hidden="true"></span>
+                                </button>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="d-flex align-items-center justify-content-center bg-white text-muted rounded p-5" style="min-height: 280px;">
+                            <span><i class="bi bi-image fs-1 d-block text-center mb-2" aria-hidden="true"></i>Няма добавени снимки</span>
+                        </div>
+                    }
+                    <div class="card-body">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                            <h2 class="h5 mb-0">Галерия на продукта</h2>
+                            <span class="adm-chip">@imageUrls.Count снимки</span>
+                        </div>
+                        <p class="text-muted small">За да смениш галерията, избери точно 5 нови снимки. Ако не избереш файлове, текущите снимки се запазват.</p>
+                        <div class="row g-2">
+                            @for (var index = 0; index < 5; index++)
+                            {
+                                <div class="col-12 col-md-6">
+                                    <label for="imageFile-@index" class="form-label">Нова снимка @(index + 1)</label>
+                                    <input id="imageFile-@index" name="imageFiles" type="file"
+                                           class="form-control" accept="image/jpeg,image/png,image/webp" />
+                                </div>
+                            }
+                        </div>
+                        <div class="form-text">JPEG, PNG или WEBP, до 5 MB на файл.</div>
+                    </div>
+                </section>
+
+                <section class="card border-0 shadow-sm">
+                    <div class="card-header bg-white border-bottom py-3">
+                        <h2 class="h5 mb-0">Характеристики</h2>
+                    </div>
+                    <div class="card-body">
+                        @for (var index = 0; index < claims.Count; index++)
+                        {
+                            <div class="row g-2 mb-3">
+                                <div class="col-md-5">
+                                    <label for="claim-name-@index" class="form-label">Характеристика @(index + 1)</label>
+                                    <input id="claim-name-@index" name="Claims[@index].ClaimName"
+                                           value="@claims[index].ClaimName" class="form-control" maxlength="100" required />
+                                </div>
+                                <div class="col-md-7">
+                                    <label for="claim-value-@index" class="form-label">Стойност</label>
+                                    <input id="claim-value-@index" name="Claims[@index].ClaimValue"
+                                           value="@claims[index].ClaimValue" class="form-control" maxlength="100" required />
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </section>
+            </div>
+
+            <div class="col-12 col-xl-5">
+                <section class="card border-0 shadow-sm">
+                    <div class="card-header bg-white border-bottom py-3">
+                        <h2 class="h5 mb-0">Основна информация</h2>
+                    </div>
+                    <div class="card-body p-4">
+                        <p class="text-muted small">Продукт № @Model.ProductId</p>
+                        <div class="mb-3">
+                            <label asp-for="ProductName" class="form-label fw-semibold">Име на продукта</label>
+                            <input asp-for="ProductName" class="form-control" maxlength="100" required />
+                            <span asp-validation-for="ProductName" class="text-danger small"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Description" class="form-label fw-semibold">Описание</label>
+                            <textarea asp-for="Description" class="form-control" rows="5" maxlength="6000" required></textarea>
+                            <span asp-validation-for="Description" class="text-danger small"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Price" class="form-label fw-semibold">Цена (€)</label>
+                            <input asp-for="Price" type="number" class="form-control" min="0" max="100000" step="0.01" required />
+                            <span asp-validation-for="Price" class="text-danger small"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label for="Category_CategoryName" class="form-label fw-semibold">Категория</label>
+                            <select id="Category_CategoryName" name="Category.CategoryName" class="form-select" required>
+                                @foreach (var category in categories)
+                                {
+                                    <option value="@category.Value" selected="@(category.Value == Model.Category.CategoryName)">@category.Text</option>
+                                }
+                            </select>
+                            <span asp-validation-for="Category.CategoryName" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-white d-flex flex-wrap justify-content-between gap-2 p-3">
+                        <a asp-area="Administration" asp-controller="Products" asp-action="ShowProducts"
+                           asp-route-categoryId="@Model.Category.CategoryId" class="btn btn-outline-secondary">Отказ</a>
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-check2-circle me-1" aria-hidden="true"></i>Запази промените
+                        </button>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
