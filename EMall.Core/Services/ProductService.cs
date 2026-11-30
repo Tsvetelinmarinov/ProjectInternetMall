@@ -68,6 +68,7 @@ namespace EMall.Core.Services
             }
 
             var imageUrls = await productRepository.DeleteAndReturnImageUrlsAsync(id);
+            return imageUrls;
         }
     }
 }
