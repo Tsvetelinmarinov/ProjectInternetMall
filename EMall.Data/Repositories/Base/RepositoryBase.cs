@@ -73,18 +73,8 @@ namespace EMall.Data.Repositories.Base
                 .FindAsync([id])
                 ?? throw new DbException(NoSuchEntity);
 
-            // Soft delete on products.
-            if (typeof(TEntity).IsAssignableFrom(typeof(Product)))
-            {
-                var productEntity = entity as Product
-                    ?? throw new ArgumentNullException("productEntity");
-
-                productEntity.IsDeleted = true;
-                _ = await this.DbContext.SaveChangesAsync();
-            }
-
-            // Normal deleting for all other entities.
-            var removedEntityEntry = this.CurrentSet.Remove(entity);
+            // Normal deleting for all entities.
+            _ = this.CurrentSet.Remove(entity);
             _ = await this.DbContext.SaveChangesAsync();
         }
 

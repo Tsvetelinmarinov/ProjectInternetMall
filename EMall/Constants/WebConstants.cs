@@ -89,6 +89,10 @@
 
             public const string UnableToMapCategoryServiceModelsToCategoryViewModels
                 = "Unable to map CategoryServiceModels to CategoryViewModels!";
+
+            public const string ChoosePictureForTheProduct = "Please, choose picture for the product.";
+            public const string InvalidPicture = "The picture shoul be JPEG, PNG or WEBP and should be up to 5 MB!";
+            public const string PictureCannotBeSaved = "Picture cannot be saved!";
         }
     }
 }

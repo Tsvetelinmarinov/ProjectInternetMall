@@ -52,18 +52,18 @@ namespace EMall.Areas.Administration.Controllers
         {
             if (this.ModelState.IsValid is false)
             {
-                await this.FillCategoriesViewBag();
+                await this.FillViewBagWithCategriesCastedAsSelectItems();
                 return View(productModel);
             }
 
             if (imageFile is null || imageFile.Length == 0)
             {
-                this.ModelState.AddModelError(nameof(imageFile), "Choose a picture for the product!");
-                await this.FillCategoriesViewBag();
+                this.ModelState.AddModelError(nameof(imageFile), ChoosePictureForTheProduct);
+                await this.FillViewBagWithCategriesCastedAsSelectItems();
                 return View(productModel);
             }
 
-            const long maxImageSize = 5 * 1024 * 1024;
+            const long maxImageSize = 5 * 1024 * 1024; //=> 5 MB max image size.
 
             var allowedExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
             {
@@ -77,17 +77,14 @@ namespace EMall.Areas.Administration.Controllers
 
             var extension = Path.GetExtension(imageFile.FileName);
 
-            if (
-                imageFile.Length > maxImageSize || 
-                allowedExtensions.Contains(extension) is false || 
-                allowedContentTypes.Contains(imageFile.ContentType) is false
-            ){
-                this.ModelState.AddModelError(
-                    nameof(imageFile),
-                    "The picture shoul be JPEG, PNG or WEBP and should be up to 5 MB!"
-                );
+            bool isNotValidImage =
+                imageFile.Length > maxImageSize ||
+                allowedExtensions.Contains(extension) is false ||
+                allowedContentTypes.Contains(imageFile.ContentType) is false;
 
-                await this.FillCategoriesViewBag();
+            if (isNotValidImage){
+                this.ModelState.AddModelError(nameof(imageFile),InvalidPicture);
+                await this.FillViewBagWithCategriesCastedAsSelectItems();
                 return View(productModel);
             }
 
@@ -107,8 +104,8 @@ namespace EMall.Areas.Administration.Controllers
             }
             catch (IOException)
             {
-                this.ModelState.AddModelError(nameof(imageFile), "Picture cannot be save!");
-                await this.FillCategoriesViewBag();
+                this.ModelState.AddModelError(nameof(imageFile), PictureCannotBeSaved);
+                await this.FillViewBagWithCategriesCastedAsSelectItems();
                 return View(productModel);
             }
 
@@ -120,15 +117,13 @@ namespace EMall.Areas.Administration.Controllers
                 = mapper.Map<CategoryViewModel>(currentCategoryServiceModel)
                  ?? throw new WebException(UnableToMapCategoryServiceModelToCategoryViewModel);
 
-            // Complete the category mapping here manually.
+            // Complete the category mapping here manually + image relative URI mapping.
             productModel.Category = currentCategoryViewModel;
+            productModel.ImageUrl = savedImageUrl;
 
             var productServiceModel
                 = mapper.Map<ProductServiceModel>(productModel)
                   ?? throw new WebException(UnableToMapProductViewModelToProductServiceModel);
-
-            productServiceModel.ImageUrl = savedImageUrl;
-            productModel.ImageUrl = savedImageUrl;
 
             var successAdding = await productService.AddAsync(productServiceModel);
 
@@ -177,7 +172,7 @@ namespace EMall.Areas.Administration.Controllers
 
         #region Private Functionality
 
-        private async Task FillCategoriesViewBag()
+        private async Task FillViewBagWithCategriesCastedAsSelectItems()
         {
             var categoryServiceModels = await categoryService.GetAllCategoriesAsync();
 
