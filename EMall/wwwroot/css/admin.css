@@ -94,6 +94,23 @@
 }
 .adm-link:hover { background: var(--bg); color: var(--ink); }
 .adm-link.is-active { background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+.adm-nav .adm-link .adm-chip {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.65rem;
+  min-height: 1.65rem;
+  padding: .12rem .45rem;
+  border: 1px solid var(--brand);
+  border-radius: 999px;
+  background: var(--brand);
+  color: #fff;
+  line-height: 1;
+  text-shadow: none;
+  box-shadow: none;
+  filter: none;
+}
 
 .adm-side-foot {
   margin-top: auto;
