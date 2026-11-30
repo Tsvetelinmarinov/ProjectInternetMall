@@ -155,7 +155,7 @@ namespace EMall.Areas.Administration.Controllers
         }
 
         // Да се дебъгне изтриването! SoftDelete не работи!
-        [HttpGet]
+        [HttpPost]
         public async Task<IActionResult> Delete([FromQuery] int productId)
         {
             await productService.DeleteAsync(productId);
