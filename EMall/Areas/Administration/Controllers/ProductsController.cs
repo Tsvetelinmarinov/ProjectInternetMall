@@ -175,6 +175,12 @@ namespace EMall.Areas.Administration.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [HttpGet]
+        public async Task<IActionResult> Details([FromRoute] int? productId)
+        {
+            return Ok();
+        }
+
         #region Private Functionality
 
         private static void DeleteSavedImageFiles(IEnumerable<string> imagePaths)
