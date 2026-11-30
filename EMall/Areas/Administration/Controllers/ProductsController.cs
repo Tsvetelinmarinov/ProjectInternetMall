@@ -156,6 +156,7 @@ namespace EMall.Areas.Administration.Controllers
 
         // Да се дебъгне изтриването! SoftDelete не работи!
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete([FromQuery] int productId)
         {
             await productService.DeleteAsync(productId);
