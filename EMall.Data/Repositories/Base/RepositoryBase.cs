@@ -59,7 +59,6 @@ namespace EMall.Data.Repositories.Base
         /// <summary>
         ///  Deletes entity/record form the
         ///  database by its ID.
-        ///  <strong>NOTE: Every delete is SoftDelete native.</strong>
         /// </summary>
         /// <param name="id">
         ///  The ID of the entity/record to be deleted.

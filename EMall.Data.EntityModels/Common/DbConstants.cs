@@ -111,5 +111,13 @@
         {
             public const string NoSuchOrderOrProducts = "No such order, or no such products!";
         }
+
+        /// <summary>
+        /// Provides constants for entity Product related logic.
+        /// </summary>
+        public static class ProductRelated
+        {
+            public const string NoSuchProductInDb = "Product with the specified ID was not found in the database!";
+        }
     }
 }
