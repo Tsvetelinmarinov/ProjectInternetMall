@@ -33,14 +33,9 @@ namespace EMall.Data.Repositories
                 .FirstOrDefaultAsync((product) => product.ProductId == id)
                 ?? throw new DbException(NoSuchProductInDb);
 
-            var imageUrls = productEntity
-                .Images
-                .Select((image) => new string($"{image.ImageUrl}"));
-
-            if (imageUrls is null || imageUrls.Any() is false)
-            {
-                throw new DbException(NoImagesFromDb);
-            }
+            var imageUrls = productEntity.Images
+                .Select(image => image.ImageUrl)
+                .ToArray();
 
             await this.DeleteAsync(id);
             return imageUrls;

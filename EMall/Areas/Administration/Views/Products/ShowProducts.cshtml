@@ -20,6 +20,15 @@
 <div class="container my-4">
     <h2 class="mb-4">@ViewData["Title"]</h2>
 
+    @if (TempData["SuccessDeleting"] is string successMessage)
+    {
+        <div class="alert alert-success" role="status">@successMessage</div>
+    }
+    @if (TempData["ImageCleanupWarning"] is string cleanupWarning)
+    {
+        <div class="alert alert-warning" role="alert">@cleanupWarning</div>
+    }
+
     @if (!products.Any())
     {
         <div class="alert alert-info">Няма намерени продукти.</div>

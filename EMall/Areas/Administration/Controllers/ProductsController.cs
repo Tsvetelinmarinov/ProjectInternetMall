@@ -13,7 +13,8 @@ namespace EMall.Areas.Administration.Controllers
         ICategoryService categoryService,
         IProductService productService,
         IMapper mapper,
-        IWebHostEnvironment environment
+        IWebHostEnvironment environment,
+        ILogger<ProductsController> logger
     ) : AdminCoreController
     {
         [HttpGet]
@@ -156,23 +157,21 @@ namespace EMall.Areas.Administration.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Delete([FromQuery] int productId)
+        public async Task<IActionResult> Delete([FromForm] int productId)
         {
-            var urls = await productService.DeleteAndReturnImageUrlsAsync(productId);
+            var imageUrls = await productService.DeleteAndReturnImageUrlsAsync(productId);
+            var failedImageDeletes = DeleteLocalProductImages(imageUrls);
 
-            try
+            if (failedImageDeletes > 0)
             {
-                foreach(var url in urls)
-                {
-                    System.IO.File.Delete(url);
-                }
+                this.TempData["ImageCleanupWarning"] =
+                    $"Product is deleted, but {failedImageDeletes} was not removed from the server. Check the logs.";
             }
-            catch
+            else
             {
-                return BadRequest(UnsuccessfullDeletingOfProduct);
+                this.TempData["SuccessDeleting"] = $"Product with ID {productId} was successfully deleted!";
             }
 
-            this.TempData["SuccessDeleting"] = $"Successfull deleting of product with ID {productId}!";
             return RedirectToAction(nameof(Index));
         }
 
@@ -187,6 +186,58 @@ namespace EMall.Areas.Administration.Controllers
                     System.IO.File.Delete(imagePath);
                 }
             }
+        }
+
+        private int DeleteLocalProductImages(IEnumerable<string> imageUrls)
+        {
+            var webRootPath = Path.GetFullPath(environment.WebRootPath);
+            var productImagesDirectory = Path.GetFullPath(
+                Path.Combine(webRootPath, "images", "products")
+            );
+            var productImagesPrefix = productImagesDirectory + Path.DirectorySeparatorChar;
+            var failedDeletes = 0;
+
+            foreach (var imageUrl in imageUrls)
+            {
+                if (!imageUrl.StartsWith("/images/products/", StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                var fileName = imageUrl["/images/products/".Length..];
+                if (string.IsNullOrWhiteSpace(fileName)
+                    || !string.Equals(fileName, Path.GetFileName(fileName), StringComparison.Ordinal))
+                {
+                    logger.LogWarning("Skipped invalid product image URL {ImageUrl}", imageUrl);
+                    failedDeletes++;
+                    continue;
+                }
+
+                var imagePath = Path.GetFullPath(Path.Combine(productImagesDirectory, fileName));
+                if (!imagePath.StartsWith(productImagesPrefix, StringComparison.OrdinalIgnoreCase))
+                {
+                    logger.LogWarning("Skipped product image outside the product images directory: {ImageUrl}", imageUrl);
+                    failedDeletes++;
+                    continue;
+                }
+
+                try
+                {
+                    System.IO.File.Delete(imagePath);
+                }
+                catch (IOException exception)
+                {
+                    logger.LogError(exception, "Unable to delete product image {ImageUrl}", imageUrl);
+                    failedDeletes++;
+                }
+                catch (UnauthorizedAccessException exception)
+                {
+                    logger.LogError(exception, "Access denied while deleting product image {ImageUrl}", imageUrl);
+                    failedDeletes++;
+                }
+            }
+
+            return failedDeletes;
         }
 
         private async Task FillViewBagWithCategriesCastedAsSelectItems()
