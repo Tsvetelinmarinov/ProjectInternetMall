@@ -118,6 +118,8 @@
         public static class ProductRelated
         {
             public const string NoSuchProductInDb = "Product with the specified ID was not found in the database!";
+            public const string NoImagesFromDb = "Product images for product with the specified ID was not found in the database!";
+
         }
     }
 }

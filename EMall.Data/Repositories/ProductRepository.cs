@@ -37,6 +37,11 @@ namespace EMall.Data.Repositories
                 .Images
                 .Select((image) => new string($"{image.ImageUrl}"));
 
+            if (imageUrls is null || imageUrls.Any() is false)
+            {
+                throw new DbException(NoImagesFromDb);
+            }
+
             await this.DeleteAsync(id);
             return imageUrls;
         }

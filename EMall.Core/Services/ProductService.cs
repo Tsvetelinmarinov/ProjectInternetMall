@@ -11,7 +11,7 @@ namespace EMall.Core.Services
     /// <summary>
     ///  Communicates with ProductRepository and serves ProductsController.
     /// </summary>
-    public class ProductService(IProductRepository productRepository, IMapper mapper) 
+    public class ProductService(IProductRepository productRepository, IMapper mapper)
         : IProductService
     {
         /// <summary>
@@ -28,7 +28,7 @@ namespace EMall.Core.Services
 
             productEntity.CategoryId = productEntity.Category!.CategoryId;
             productEntity.Category = null; //=> I left only the ID here, because ASP.NET will try to add the
-                                          //=> category as new one, and will throw an exception.
+                                           //=> category as new one, and will throw an exception.
             try
             {
                 await productRepository.AddAsync(productEntity);
@@ -52,6 +52,22 @@ namespace EMall.Core.Services
             }
 
             await productRepository.DeleteAsync(id);
+        }
+
+        /// <summary>
+        ///  Deletes product from the database and returns collection
+        ///  of the product image urls for future phisycal deleting.
+        /// </summary>
+        /// <param name="id">The ID of the product to be deleted.</param>
+        /// <returns><see cref="IEnumerable{string}"/> with the product image urls.</returns>
+        public async Task<IEnumerable<string>> DeleteAndReturnImageUrlsAsync(int id)
+        {
+            if (id <= 0)
+            {
+                throw new ServiceException(ProductIdShouldNotBeNegativeOrZero);
+            }
+
+            var imageUrls = await productRepository.DeleteAndReturnImageUrlsAsync(id);
         }
     }
 }
