@@ -154,12 +154,24 @@ namespace EMall.Areas.Administration.Controllers
             return View(productViewModels);
         }
 
-        // Да се дебъгне изтриването! SoftDelete не работи!
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete([FromQuery] int productId)
         {
-            await productService.DeleteAsync(productId);
+            var urls = await productService.DeleteAndReturnImageUrlsAsync(productId);
+
+            try
+            {
+                foreach(var url in urls)
+                {
+                    System.IO.File.Delete(url);
+                }
+            }
+            catch
+            {
+                return BadRequest(UnsuccessfullDeletingOfProduct);
+            }
+
             this.TempData["SuccessDeleting"] = $"Successfull deleting of product with ID {productId}!";
             return RedirectToAction(nameof(Index));
         }
