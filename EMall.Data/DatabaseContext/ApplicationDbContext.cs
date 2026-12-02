@@ -13,6 +13,7 @@ namespace EMall.Data.DatabaseContext
         public virtual DbSet<Category> Categories { get; set; }
         public virtual DbSet<Order> Orders { get; set; }
         public virtual DbSet<OrderProduct> OrderProducts { get; set; }
+        public virtual DbSet<CartItem> CartItems { get; set; }
 
 
         protected override void OnModelCreating(ModelBuilder builder)
@@ -36,6 +37,10 @@ namespace EMall.Data.DatabaseContext
 
             // Apply all the Category entity configuration.
             builder.ApplyConfigurationsFromAssembly(typeof(CategoryConfiguration).Assembly);
+
+            builder.Entity<CartItem>()
+                   .HasIndex((cartItem) => new { cartItem.OwnerId, cartItem.ProductId })
+                   .IsUnique();
 
             base.OnModelCreating(builder);
         }
