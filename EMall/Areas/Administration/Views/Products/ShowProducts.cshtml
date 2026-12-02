@@ -94,7 +94,11 @@
                                    class="btn btn-outline-primary">
                                     Преглед
                                 </a>
-                                <form asp-controller="Products" asp-action="Delete" asp-route-productId="@product.ProductId" method="post">
+                                <form asp-controller="Products" 
+                                      asp-action="Delete" 
+                                      asp-route-productId="@product.ProductId" 
+                                      asp-route-categoryId="@product.Category.CategoryId"
+                                      method="post">
                                     <input type="hidden" name="productId" value="@product.ProductId" />
                                     <button type="submit" class="btn btn-danger w-100">
                                         Изтрий

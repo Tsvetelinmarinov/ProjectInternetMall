@@ -157,7 +157,7 @@ namespace EMall.Areas.Administration.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Delete([FromForm] int productId)
+        public async Task<IActionResult> Delete([FromForm] int productId, int categoryId)
         {
             var imageUrls = await productService.DeleteAndReturnImageUrlsAsync(productId);
             var failedImageDeletes = DeleteLocalProductImages(imageUrls);
@@ -172,7 +172,10 @@ namespace EMall.Areas.Administration.Controllers
                 this.TempData["SuccessDeleting"] = $"Product with ID {productId} was successfully deleted!";
             }
 
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction(
+                nameof(ShowProducts),
+                new { categoryId = categoryId }
+            );
         }
 
         [HttpGet]
