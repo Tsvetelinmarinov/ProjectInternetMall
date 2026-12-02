@@ -1,0 +1,123 @@
+@model IEnumerable<ProductViewModel>
+
+@{
+    var products = Model.ToList();
+    var currentPage = ViewBag.CurrentPage is int page ? page : 1;
+    var totalPages = ViewBag.TotalPages is int pages ? pages : 1;
+    var categoryId = ViewBag.CategoryId is int selectedCategoryId ? selectedCategoryId : 0;
+    var sortBy = ViewBag.SortBy as string ?? "name";
+    var sortDirectory = ViewBag.SortDirectory as string ?? "asc";
+    var searchTerm = ViewBag.SearchTerm as string ?? string.Empty;
+
+    string PageUrl(int pageNumber) => Url.Action("ShowProducts", "Products", new
+    {
+        area = "Administration",
+        categoryId,
+        sortBy,
+        sortDirectory,
+        searchTerm,
+        page = pageNumber
+    }) ?? "#";
+}
+
+@if (products.Count == 0)
+{
+    <div class="alert alert-info">Няма продукти, отговарящи на търсенето.</div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+        @foreach (var product in products)
+        {
+            <div class="col product-card-item">
+                <div class="card h-100 shadow-sm">
+                    @{ var imageUrls = product.ImageUrls.ToList(); }
+                    @if (imageUrls.Count > 0)
+                    {
+                        var carouselId = $"product-images-{product.ProductId}";
+                        <div id="@carouselId" class="carousel slide" data-bs-ride="false">
+                            <div class="carousel-inner">
+                                @for (var imageIndex = 0; imageIndex < imageUrls.Count; imageIndex++)
+                                {
+                                    <div class="carousel-item @(imageIndex == 0 ? "active" : string.Empty)">
+                                        <img src="@imageUrls[imageIndex]"
+                                             class="d-block w-100"
+                                             alt="@product.ProductName — снимка @(imageIndex + 1)"
+                                             style="height: 200px; object-fit: cover;" />
+                                    </div>
+                                }
+                            </div>
+                            @if (imageUrls.Count > 1)
+                            {
+                                <button class="carousel-control-prev" type="button" data-bs-target="#@carouselId" data-bs-slide="prev" aria-label="Предишна снимка">
+                                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                                </button>
+                                <button class="carousel-control-next" type="button" data-bs-target="#@carouselId" data-bs-slide="next" aria-label="Следваща снимка">
+                                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                                </button>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="bg-light d-flex align-items-center justify-content-center text-muted" style="height: 200px;">
+                            Няма снимка
+                        </div>
+                    }
+
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title">@product.ProductName</h5>
+                        <p class="card-text text-muted small flex-grow-1">
+                            @(product.Description.Length > 100
+                                ? product.Description[..100] + "..."
+                                : product.Description)
+                        </p>
+                        <p class="fw-bold fs-5 mb-0">@product.Price.ToString("C2")</p>
+                    </div>
+
+                    <div class="card-footer bg-white border-top-0 pb-3">
+                        <div class="d-grid gap-2">
+                            <a asp-area="Administration"
+                               asp-controller="Products"
+                               asp-action="Details"
+                               asp-route-id="@product.ProductId"
+                               class="btn btn-outline-primary">
+                                Преглед
+                            </a>
+                            <form asp-controller="Products"
+                                  asp-action="Delete"
+                                  asp-route-productId="@product.ProductId"
+                                  asp-route-categoryId="@product.Category.CategoryId"
+                                  method="post">
+                                <input type="hidden" name="productId" value="@product.ProductId" />
+                                <button type="submit" class="btn btn-danger w-100">Изтрий</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (totalPages > 1)
+    {
+        <nav class="mt-5" aria-label="Странициране на продукти">
+            <ul class="pagination justify-content-center">
+                <li class="page-item @(currentPage == 1 ? "disabled" : string.Empty)">
+                    <a class="page-link" href="@PageUrl(currentPage - 1)" data-page="@(currentPage - 1)">Назад</a>
+                </li>
+
+                @for (var pageNumber = 1; pageNumber <= totalPages; pageNumber++)
+                {
+                    <li class="page-item @(pageNumber == currentPage ? "active" : string.Empty)">
+                        <a class="page-link" href="@PageUrl(pageNumber)" data-page="@pageNumber">@pageNumber</a>
+                    </li>
+                }
+
+                <li class="page-item @(currentPage == totalPages ? "disabled" : string.Empty)">
+                    <a class="page-link" href="@PageUrl(currentPage + 1)" data-page="@(currentPage + 1)">Напред</a>
+                </li>
+            </ul>
+        </nav>
+    }
+}

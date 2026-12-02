@@ -141,18 +141,76 @@ namespace EMall.Areas.Administration.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> ShowProducts(int categoryId)
+        public async Task<IActionResult> ShowProducts(
+            int categoryId,
+            string? sortBy = "name",
+            string? sortDirectory = "asc",
+            string? searchTerm = null,
+            int page = 1)
         {
-            // Find the products of the current category.
-            var categoryServiceModels
+            var categoryServiceModels 
                 = await categoryService.GetAllCategoriesAsync();
 
-            var currentCategory = categoryServiceModels
-                .FirstOrDefault((category) => category.CategoryId == categoryId);
+            var currentCategory 
+                = categoryServiceModels.FirstOrDefault(category => category.CategoryId == categoryId);
 
-            var productServiceModels = currentCategory!.Products;
-            var productViewModels = mapper.Map<IEnumerable<ProductViewModel>>(productServiceModels);
-            return View(productViewModels);
+            if (currentCategory is null)
+            {
+                return NotFound();
+            }
+
+            var productViewModels = mapper.Map<IEnumerable<ProductViewModel>>(currentCategory.Products)
+                ?? throw new WebException(UnableToMapProductServiceModelToProductViewModel);
+
+            sortBy = sortBy?.ToLowerInvariant() switch
+            {
+                "price" => "price",
+                _ => "name"
+            };
+
+            sortDirectory 
+                = string.Equals(sortDirectory, "desc", StringComparison.OrdinalIgnoreCase)
+                    ? "desc" : "asc";
+
+            searchTerm = searchTerm?.Trim() ?? string.Empty;
+
+            var filteredProducts = productViewModels
+                .Where(product => string.IsNullOrEmpty(searchTerm)
+                    || product.ProductName.Contains(searchTerm, StringComparison.CurrentCultureIgnoreCase)
+                    || (product.Description ?? string.Empty).Contains(searchTerm, StringComparison.CurrentCultureIgnoreCase)
+                );
+
+            filteredProducts = (sortBy, sortDirectory) switch
+            {
+                ("price", "desc") => filteredProducts.OrderByDescending(product => product.Price),
+                ("price", _) => filteredProducts.OrderBy(product => product.Price),
+                ("name", "desc") => filteredProducts.OrderByDescending(product => product.ProductName, StringComparer.CurrentCultureIgnoreCase),
+                _ => filteredProducts.OrderBy(product => product.ProductName, StringComparer.CurrentCultureIgnoreCase)
+            };
+
+            const int pageSize = 20;
+            var matchingProducts = filteredProducts.ToList();
+            var totalPages = Math.Max(1, (int)Math.Ceiling(matchingProducts.Count / (double)pageSize));
+            page = Math.Clamp(page, 1, totalPages);
+
+            var pageProducts = matchingProducts
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToList();
+
+            ViewBag.CategoryId = categoryId;
+            ViewBag.SortBy = sortBy;
+            ViewBag.SortDirectory = sortDirectory;
+            ViewBag.SearchTerm = searchTerm;
+            ViewBag.CurrentPage = page;
+            ViewBag.TotalPages = totalPages;
+
+            if (Request.Headers.XRequestedWith == "XMLHttpRequest")
+            {
+                return PartialView("_ProductResults", pageProducts);
+            }
+
+            return View(pageProducts);
         }
 
         [HttpPost]

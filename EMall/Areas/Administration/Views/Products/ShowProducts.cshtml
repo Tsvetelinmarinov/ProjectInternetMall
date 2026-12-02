@@ -4,22 +4,57 @@
     Layout = "~/Areas/Administration/Views/Shared/_AdminOrdersLayout.cshtml";
     ViewData["Title"] = "Продукти";
 
-    const int PageSize = 20; // 4 карти x 5 реда
+    var sortBy = ViewBag.SortBy as string ?? "name";
+    var sortDirectory = ViewBag.SortDirectory as string ?? "asc";
+    var searchTerm = ViewBag.SearchTerm as string ?? string.Empty;
+    var categoryId = ViewBag.CategoryId is int selectedCategoryId ? selectedCategoryId : 0;
 
-    var products = Model.ToList();
-    int totalPages = Math.Max(1, (int)Math.Ceiling(products.Count / (double)PageSize));
-
-    int currentPage = int.TryParse(Context.Request.Query["page"], out var p) ? p : 1;
-    currentPage = Math.Clamp(currentPage, 1, totalPages);
-
-    var pageItems = products
-        .Skip((currentPage - 1) * PageSize)
-        .Take(PageSize);
+    (string SortingKey, string SortingOption)[] sortingKeyOptionsTuples
+        = [
+            (SortingKey: "name", SortingOption: "Име"),
+            (SortingKey: "price", SortingOption: "Цена"),
+        ];
 }
 
 <div class="container my-4">
     <h2 class="mb-4">@ViewData["Title"]</h2>
 
+    <div class="row g-3 align-items-end mb-4 p-3 bg-light border rounded-3">
+        <div class="col-12 col-md-5">
+            <label for="sortBox" class="form-label fw-semibold">
+                <i class="bi bi-sort-down text-primary me-1" aria-hidden="true"></i>Сортирай по
+            </label>
+            <select id="sortBox" name="sortBy" class="form-select shadow-sm">
+                @foreach (var keyOptionPair in sortingKeyOptionsTuples)
+                {
+                    <option value="@keyOptionPair.SortingKey" selected="@(sortBy == keyOptionPair.SortingKey)">@keyOptionPair.SortingOption</option>
+                }
+            </select>
+        </div>
+        <div class="col-12 col-md-5">
+            <label for="sortDirectoryBox" class="form-label fw-semibold">
+                <i class="bi bi-sort" aria-hidden="true"></i>Посока на сортиране
+            </label>
+            <select id="sortDirectoryBox" name="sortDirectory" class="form-select shadow-sm">
+                <option value="asc" selected="@(sortDirectory == "asc")">Възходящо</option>
+                <option value="desc" selected="@(sortDirectory == "desc")">Низходящо</option>
+            </select>
+        </div>
+        <div class="col-12 col-md-7">
+            <label for="productSearchBox" class="form-label fw-semibold">Търси продукт</label>
+            <div class="input-group">
+                <span class="input-group-text bg-white" aria-hidden="true">
+                    <i class="bi bi-search text-primary"></i>
+                </span>
+                <input id="productSearchBox"
+                       type="search"
+                       class="form-control"
+                       placeholder="Име или описание на продукта"
+                       value="@searchTerm"
+                       autocomplete="off" />
+            </div>
+        </div>
+    </div>
     @if (TempData["SuccessDeleting"] is string successMessage)
     {
         <div class="alert alert-success" role="status">@successMessage</div>
@@ -29,108 +64,12 @@
         <div class="alert alert-warning" role="alert">@cleanupWarning</div>
     }
 
-    @if (!products.Any())
-    {
-        <div class="alert alert-info">Няма намерени продукти.</div>
-    }
-    else
-    {
-        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
-            @foreach (var product in pageItems)
-            {
-                <div class="col">
-                    <div class="card h-100 shadow-sm">
-                        @{ var imageUrls = product.ImageUrls.ToList(); }
-                        @if (imageUrls.Count > 0)
-                        {
-                            var carouselId = $"product-images-{product.ProductId}";
-                            <div id="@carouselId" class="carousel slide" data-bs-ride="false">
-                                <div class="carousel-inner">
-                                    @for (var imageIndex = 0; imageIndex < imageUrls.Count; imageIndex++)
-                                    {
-                                        <div class="carousel-item @(imageIndex == 0 ? "active" : string.Empty)">
-                                            <img src="@imageUrls[imageIndex]"
-                                                 class="d-block w-100"
-                                                 alt="@product.ProductName — снимка @(imageIndex + 1)"
-                                                 style="height: 200px; object-fit: cover;" />
-                                        </div>
-                                    }
-                                </div>
-                                @if (imageUrls.Count > 1)
-                                {
-                                    <button class="carousel-control-prev" type="button" data-bs-target="#@carouselId" data-bs-slide="prev" aria-label="Предишна снимка">
-                                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                                    </button>
-                                    <button class="carousel-control-next" type="button" data-bs-target="#@carouselId" data-bs-slide="next" aria-label="Следваща снимка">
-                                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                                    </button>
-                                }
-                            </div>
-                        }
-                        else
-                        {
-                            <div class="bg-light d-flex align-items-center justify-content-center text-muted"
-                                 style="height: 200px;">
-                                Няма снимка
-                            </div>
-                        }
-
-                        <div class="card-body d-flex flex-column">
-                            <h5 class="card-title">@product.ProductName</h5>
-                            <p class="card-text text-muted small flex-grow-1">
-                                @(product.Description.Length > 100
-                                    ? product.Description[..100] + "..."
-                                    : product.Description)
-                            </p>
-                            <p class="fw-bold fs-5 mb-0">@product.Price.ToString("C2")</p>
-                        </div>
-
-                        <div class="card-footer bg-white border-top-0 pb-3">
-                            <div class="d-grid gap-2">
-                                <a asp-area="Administration"
-                                   asp-controller="Products"
-                                   asp-action="Details"
-                                   asp-route-id="@product.ProductId"
-                                   class="btn btn-outline-primary">
-                                    Преглед
-                                </a>
-                                <form asp-controller="Products" 
-                                      asp-action="Delete" 
-                                      asp-route-productId="@product.ProductId" 
-                                      asp-route-categoryId="@product.Category.CategoryId"
-                                      method="post">
-                                    <input type="hidden" name="productId" value="@product.ProductId" />
-                                    <button type="submit" class="btn btn-danger w-100">
-                                        Изтрий
-                                    </button>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            }
-        </div>
-
-        @if (totalPages > 1)
-        {
-            <nav class="mt-5" aria-label="Странициране на продукти">
-                <ul class="pagination justify-content-center">
-                    <li class="page-item @(currentPage == 1 ? "disabled" : "")">
-                        <a class="page-link" asp-route-page="@(currentPage - 1)">Назад</a>
-                    </li>
-
-                    @for (int i = 1; i <= totalPages; i++)
-                    {
-                        <li class="page-item @(i == currentPage ? "active" : "")">
-                            <a class="page-link" asp-route-page="@i">@i</a>
-                        </li>
-                    }
-
-                    <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
-                        <a class="page-link" asp-route-page="@(currentPage + 1)">Напред</a>
-                    </li>
-                </ul>
-            </nav>
-        }
-    }
+    <div id="productResults" data-category-id="@categoryId" aria-live="polite">
+        @await Html.PartialAsync("_ProductResults", Model)
+    </div>
+    <div id="productRequestError" class="alert alert-danger d-none mt-3" role="alert"></div>
 </div>
+
+@section Scripts{
+    <script src="~/js/adminProductsSearchAndSort.js"></script>
+}
