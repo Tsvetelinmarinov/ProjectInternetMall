@@ -121,6 +121,9 @@ namespace EMall
                 sessionOptions.Cookie.IsEssential = true;
             });
 
+            // Аdd HttpContext accessor for accessing the request context anywhere.
+            builder.Services.AddHttpContextAccessor();
+
             // Build the application host.
             var app = builder.Build();
 

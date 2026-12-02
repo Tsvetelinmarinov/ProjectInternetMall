@@ -61,5 +61,13 @@
             public const string ProductIdShouldNotBeNegativeOrZero
                 = "The ID of the product should not be negative or zero!";
         }
+
+        /// <summary>
+        ///  Provides constants for classes related to CartItem entity.
+        /// </summary>
+        public static class CartItemRelated
+        {
+            public const string NullContextInContextAccessor = "The HttpContext in the accessor is null!";
+        }
     }
 }
