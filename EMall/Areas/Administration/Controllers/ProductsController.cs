@@ -233,14 +233,14 @@ namespace EMall.Areas.Administration.Controllers
             var selectedImageFiles = imageFiles?.Where(file => file.Length > 0).ToArray() ?? [];
             if (selectedImageFiles.Length is > 0 and not 5)
             {
-                this.ModelState.AddModelError(nameof(imageFiles), "За подмяна качете точно пет снимки.");
+                this.ModelState.AddModelError(nameof(imageFiles), "Upload exact 5 pictures.");
             }
 
             if (selectedImageFiles.Length == 5 && !AreValidProductImages(selectedImageFiles))
             {
                 this.ModelState.AddModelError(
                     nameof(imageFiles),
-                    "Всяка снимка трябва да е JPEG, PNG или WEBP и да е до 5 MB."
+                    "Each picture shoud be JPEG, PNG or WEBP and up to 5 MB of memory."
                 );
             }
 
@@ -250,7 +250,7 @@ namespace EMall.Areas.Administration.Controllers
 
             if (selectedCategory is null)
             {
-                this.ModelState.AddModelError("Category.CategoryName", "Изберете валидна категория.");
+                this.ModelState.AddModelError("Category.CategoryName", "Choose valid category name!");
             }
 
             if (!this.ModelState.IsValid)
@@ -323,11 +323,11 @@ namespace EMall.Areas.Administration.Controllers
                 if (failedDeletes > 0)
                 {
                     this.TempData["ImageCleanupWarning"] =
-                        $"Промените са запазени, но {failedDeletes} стари снимки не можаха да бъдат премахнати от сървъра.";
+                        $"Changes are saved, but {failedDeletes} old pictures cannot be removed from the server!";
                 }
             }
 
-            this.TempData["ProductUpdateSuccess"] = "Промените по продукта са запазени.";
+            this.TempData["ProductUpdateSuccess"] = $"Product {productModel.ProductName} is updated successfully!";
             return RedirectToAction(nameof(Details), new { id });
         }
 
