@@ -11,11 +11,17 @@ namespace EMall.Core.Services
     /// </summary>
     public class CartOwnerMetadataService(IHttpContextAccessor httpContextAccessor) : ICartOwnerMetadata
     {
+        // The name of the user cookie.
         public const string CookieName = "CartId";
 
-        public string GetOwnerId()
+        // The HttpContex accessor for the current context/request.
+        private readonly IHttpContextAccessor _httpContextAccessor 
+            = httpContextAccessor;
+
+
+        public async Task<string> GetOwnerId()
         {
-            var context = httpContextAccessor.HttpContext
+            var context = this._httpContextAccessor.HttpContext
                 ?? throw new ServiceException(NullContextInContextAccessor);
 
             // Check if the user is logged in -> if true - retrieve his ID.

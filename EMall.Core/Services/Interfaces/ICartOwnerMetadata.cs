@@ -5,6 +5,6 @@
     /// </summary>
     public interface ICartOwnerMetadata
     {
-        string GetOwnerId();
+        Task<string> GetOwnerId();
     }
 }
