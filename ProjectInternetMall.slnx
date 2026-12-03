@@ -8,6 +8,9 @@
     <Project Path="EMall.Core.ServiceModels/EMall.Core.ServiceModels.csproj" Id="6b14b45a-dee9-4796-a526-396a33ebfb0d" />
     <Project Path="EMall.Core/EMall.Core.csproj" />
   </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path="README.md" />
+  </Folder>
   <Folder Name="/WebMVC/">
     <Project Path="EMall.AutoMapper/EMall.AutoMapper.csproj" Id="7c00e482-8e51-4b75-859d-e2c590a8db75" />
     <Project Path="EMall.Exceptions/EMall.Exceptions.csproj" Id="5b3ae8aa-b250-43ff-ae62-8fcbed2795b7" />
