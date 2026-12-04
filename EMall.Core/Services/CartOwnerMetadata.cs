@@ -11,14 +11,22 @@ namespace EMall.Core.Services
     /// </summary>
     public class CartOwnerMetadataService(IHttpContextAccessor httpContextAccessor) : ICartOwnerMetadata
     {
-        // The name of the user cookie.
-        public const string CookieName = "CartId";
+        // The name of the cart cookie.
+        public const string CookieName = "CartCookie";
 
         // The HttpContex accessor for the current context/request.
         private readonly IHttpContextAccessor _httpContextAccessor 
             = httpContextAccessor;
 
-
+        /// <summary>
+        ///  Retirves the ID of the current logged in user 
+        ///  from the cart cookie in the browser. 
+        ///  If there are no logged in user in the cookie, then generates
+        ///  new GUID as string.
+        /// </summary>
+        /// <returns>
+        ///  The ID of the current logged user if any, or GUID for the current guest.
+        /// </returns>
         public async Task<string> GetOwnerId()
         {
             var context = this._httpContextAccessor.HttpContext
@@ -49,7 +57,7 @@ namespace EMall.Core.Services
                     HttpOnly = true,
                     Secure = true,
                     IsEssential = true,
-                    SameSite = SameSiteMode.Lax,
+                    SameSite = SameSiteMode.Strict,
                     Expires = DateTimeOffset.UtcNow.AddDays(30)
                 });
             }
