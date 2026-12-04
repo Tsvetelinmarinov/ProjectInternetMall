@@ -121,5 +121,16 @@
             public const string NoImagesFromDb = "Product images for product with the specified ID was not found in the database!";
 
         }
+
+        /// <summary>
+        /// Provides constants for entity CartItem related logic.
+        /// </summary>
+        public static class CartItemRelated
+        {
+            public const string NoItemsForSpecifiedUser
+                = "There are no cart items for the user with the specified ID in the database!";
+
+            public const string NoSuchItem = "No such cart item with that ID and product ID in the database!";
+        }
     }
 }
