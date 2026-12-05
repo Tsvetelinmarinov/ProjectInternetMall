@@ -26,7 +26,7 @@ namespace EMall.Data.Repositories
         /// <returns>
         /// <see cref="List{CartItem}"/> for the specified user.
         /// </returns>
-        public async Task<IQueryable<CartItem>> GetAllAsync(string ownerId)
+        public async Task<IEnumerable<CartItem>> GetAllAsync(string ownerId)
             => this._db
                 .CartItems
                 .Include((cartItem) => cartItem.Product)

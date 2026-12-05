@@ -1,5 +1,9 @@
 ﻿using AutoMapper;
 using EMall.Core.Services.Interfaces;
+using EMall.Exceptions;
+using EMall.ViewModels;
+using Microsoft.AspNetCore.Mvc;
+using static EMall.Constants.WebConstants.CartItemController;
 
 namespace EMall.Controllers
 {
@@ -22,6 +26,22 @@ namespace EMall.Controllers
 
         // AutoMapper for mapping CartItemServiceModel -> CartItemViewModel.
         private readonly IMapper _autoMapper = autoMapper;
+
+        #endregion
+
+        #region Endpoints
+
+        public async Task<IActionResult> Index()
+        {
+            var cartItemServiceModels
+                = await this._cartService.GetAllAsync(await this._cartOwnerMetadata.GetOwnerId());
+
+            var cartItemViewModels =
+                this._autoMapper.Map<IEnumerable<CartItemViewModel>>(cartItemServiceModels)
+                 ?? throw new WebException(UnableToMapCartItemServiceModelsToCartItemViewModels);
+
+            return View(cartItemViewModels);
+        }
 
         #endregion
     }

@@ -34,7 +34,7 @@ namespace EMall.Core.Services
         /// <returns>
         /// <see cref="List{CartItemServiceModel}"/> for the specified user.
         /// </returns>
-        public async Task<IQueryable<CartItemServiceModel>> GetAllAsync(string ownerId)
+        public async Task<IEnumerable<CartItemServiceModel>> GetAllAsync(string ownerId)
         {
             if (ownerId is null)
             {
@@ -45,7 +45,7 @@ namespace EMall.Core.Services
                 ?? throw new ServiceException(NoItemsForSpecifiedUser);
 
             var itemServiceModels
-                = this._autoMapper.Map<IQueryable<CartItemServiceModel>>(items)
+                = this._autoMapper.Map<IEnumerable<CartItemServiceModel>>(items)
                  ?? throw new ServiceException(UnableToMapCartItemToCartItemServiceModel);
 
             return itemServiceModels;

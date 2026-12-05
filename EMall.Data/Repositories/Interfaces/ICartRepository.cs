@@ -17,7 +17,7 @@ namespace EMall.Data.Repositories.Interfaces
         /// <returns>
         /// <see cref="List{CartItem}"/> for the specified user.
         /// </returns>
-        Task<IQueryable<CartItem>> GetAllAsync(string ownerId);
+        Task<IEnumerable<CartItem>> GetAllAsync(string ownerId);
 
         /// <summary>
         /// Adds a product to a cart asynchronously.

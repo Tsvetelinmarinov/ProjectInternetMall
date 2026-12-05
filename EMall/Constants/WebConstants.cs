@@ -77,7 +77,7 @@
         }
 
         /// <summary>
-        ///  Constants that is used in ProductsController.
+        ///  Constants that are used in ProductsController.
         /// </summary>
         public static class ProductsController
         {
@@ -86,6 +86,9 @@
 
             public const string UnableToMapProductServiceModelToProductViewModel
                 = "AutoMapper: Unable to map ProductServiceModel to ProductViewModel!";
+
+            public const string UnableToMapProductServiceModelsToProductViewModels
+                = "AutoMapper: Unable to map ProductServiceModels to ProductViewModels!";
 
             public const string UnableToMapCategoryServiceModelToCategoryViewModel
                 = "Unable to map CategoryServiceModel to CategoryViewModel!";
@@ -97,6 +100,15 @@
             public const string InvalidPicture = "The picture shoul be JPEG, PNG or WEBP and should be up to 5 MB!";
             public const string PictureCannotBeSaved = "Picture cannot be saved!";
             public const string UnsuccessfullDeletingOfProduct = "Unssuccessfully deleting operation!";
+        }
+
+        /// <summary>
+        ///  Constants that are used in CartController.
+        /// </summary>
+        public static class CartItemController
+        {
+            public const string UnableToMapCartItemServiceModelsToCartItemViewModels
+                = "Unable to map CartItemServiceModels to CartItemViewModels!";
         }
     }
 }

@@ -18,7 +18,7 @@ namespace EMall.Core.Services.Interfaces
         /// <returns>
         /// <see cref="List{CartItemServiceModel}"/> for the specified user.
         /// </returns>
-        Task<IQueryable<CartItemServiceModel>> GetAllAsync(string ownerId);
+        Task<IEnumerable<CartItemServiceModel>> GetAllAsync(string ownerId);
 
         /// <summary>
         /// Adds a product to a cart asynchronously.

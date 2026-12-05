@@ -39,6 +39,9 @@
                 </button>
             </form>
         </li>
+        <li class="nav-item">
+            @(await this.Component.InvokeAsync("CartCounter")) @* The shopping cart *@
+        </li>
     }
     else
     {
