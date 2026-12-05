@@ -1,46 +1,159 @@
 ﻿@model List<CartItemViewModel>
 
-<h2>Количка</h2>
+@{
+    ViewData["Title"] = "Количка";
+    var cartTotal = Model.Sum(item => item.Product!.Price * item.Quantity);
+}
 
-@if (!Model.Any())
-{
-    <p>Количката е празна.</p>
-}
-else
-{
-    <table class="table">
-        <thead>
-            <tr><th>Продукт</th><th>Цена</th><th>Количество</th><th>Общо</th><th></th></tr>
-        </thead>
-        <tbody>
-            @foreach (var item in Model)
-            {
-                <tr>
-                    <td>@item.Product!.ProductName</td>
-                    <td>@item.Product.Price.ToString("C")</td>
-                    <td>
-                        <form asp-action="Update" method="post" class="d-flex">
-                            <input type="hidden" name="productId" value="@item.ProductId" />
-                            <input type="number" name="quantity" value="@item.Quantity" min="1" class="form-control w-50" />
-                            <button class="btn btn-sm btn-outline-primary ms-2">Обнови</button>
-                        </form>
-                    </td>
-                    <td>@((item.Product.Price * item.Quantity).ToString("C"))</td>
-                    <td>
-                        <form asp-action="Remove" method="post">
-                            <input type="hidden" name="productId" value="@item.ProductId" />
-                            <button class="btn btn-sm btn-danger">Премахни</button>
-                        </form>
-                    </td>
-                </tr>
-            }
-        </tbody>
-        <tfoot>
-            <tr>
-                <th colspan="3" class="text-end">Крайна сума:</th>
-                <th>@Model.Sum(i => i.Product!.Price * i.Quantity).ToString("C")</th>
-                <th></th>
-            </tr>
-        </tfoot>
-    </table>
-}
+<style>
+    .cart-page {
+        --cart-ink: #172033;
+        --cart-muted: #687386;
+        --cart-line: #e8edf4;
+        color: var(--cart-ink);
+    }
+
+    .cart-heading-icon {
+        display: grid;
+        width: 3.25rem;
+        height: 3.25rem;
+        place-items: center;
+        border-radius: 1rem;
+        background: #eaf0ff;
+        color: #3158d8;
+    }
+
+    .cart-panel {
+        overflow: hidden;
+        border: 1px solid var(--cart-line);
+        border-radius: 1.25rem;
+        background: #fff;
+        box-shadow: 0 1rem 2.5rem rgba(23, 32, 51, .06);
+    }
+
+    .cart-table thead th {
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid var(--cart-line);
+        background: #f8faff;
+        color: var(--cart-muted);
+        font-size: .78rem;
+        font-weight: 700;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .cart-table tbody td {
+        padding: 1.15rem 1.25rem;
+        border-color: var(--cart-line);
+        vertical-align: middle;
+    }
+
+    .cart-product-name { font-weight: 700; }
+    .cart-product-id { color: var(--cart-muted); font-size: .82rem; }
+    .cart-quantity { max-width: 7rem; }
+
+    .cart-empty {
+        border: 1px dashed #cbd5e1;
+        border-radius: 1.25rem;
+        background: linear-gradient(135deg, #f8faff, #fff);
+    }
+
+    .cart-empty-icon {
+        display: grid;
+        width: 4.5rem;
+        height: 4.5rem;
+        place-items: center;
+        margin: 0 auto 1rem;
+        border-radius: 1.4rem;
+        background: #eaf0ff;
+        color: #3158d8;
+    }
+
+    @@media (max-width: 575.98px) {
+        .cart-table tbody td { padding: .9rem .75rem; }
+        .cart-table thead th { padding: .8rem .75rem; }
+    }
+</style>
+
+<section class="cart-page py-3">
+    <header class="d-flex align-items-center gap-3 mb-4">
+        <span class="cart-heading-icon" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="9" cy="21" r="1"></circle>
+                <circle cx="20" cy="21" r="1"></circle>
+                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+            </svg>
+        </span>
+        <div>
+            <h1 class="h2 fw-bold mb-1">Моята количка</h1>
+            <p class="text-secondary mb-0">Прегледай продуктите и количествата преди поръчка.</p>
+        </div>
+    </header>
+
+    @if (!Model.Any())
+    {
+        <div class="cart-empty text-center px-3 py-5">
+            <span class="cart-empty-icon" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="9" cy="21" r="1"></circle>
+                    <circle cx="20" cy="21" r="1"></circle>
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                </svg>
+            </span>
+            <h2 class="h4 fw-bold">Количката е празна</h2>
+            <p class="text-secondary mb-0">Добави продукти и те ще се появят тук.</p>
+        </div>
+    }
+    else
+    {
+        <div class="cart-panel">
+            <div class="table-responsive">
+                <table class="table cart-table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Продукт</th>
+                            <th scope="col">Единична цена</th>
+                            <th scope="col">Количество</th>
+                            <th scope="col" class="text-end">Общо</th>
+                            <th scope="col"><span class="visually-hidden">Действия</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="cart-product-name">@item.Product!.ProductName</div>
+                                    <div class="cart-product-id">Продукт №@item.ProductId</div>
+                                </td>
+                                <td class="text-nowrap">@item.Product.Price.ToString("C")</td>
+                                <td>
+                                    <form asp-action="UpdateQuantity" method="post" class="d-flex flex-wrap align-items-center gap-2">
+                                        <input type="hidden" name="productId" value="@item.ProductId" />
+                                        <input type="number" name="quantity" value="@item.Quantity" min="1" max="100" class="form-control form-control-sm cart-quantity" aria-label="Количество за @item.Product.ProductName" />
+                                        <button type="submit" class="btn btn-sm btn-outline-primary">Обнови</button>
+                                    </form>
+                                </td>
+                                <td class="text-end text-nowrap fw-semibold">@((item.Product.Price * item.Quantity).ToString("C"))</td>
+                                <td class="text-end">
+                                    <form asp-action="Remove" method="post">
+                                        <input type="hidden" name="productId" value="@item.ProductId" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Премахни</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 border-top p-3 p-md-4">
+                <span class="text-secondary">Сумата не включва доставка.</span>
+                <div class="text-sm-end">
+                    <div class="small text-secondary">Крайна сума</div>
+                    <strong class="fs-4">@cartTotal.ToString("C")</strong>
+                </div>
+            </div>
+        </div>
+    }
+</section>
