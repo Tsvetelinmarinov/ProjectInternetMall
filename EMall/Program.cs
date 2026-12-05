@@ -13,6 +13,7 @@ using static EMall.Constants.WebConstants.Common;
 using EMall.PipelineFilters.ResultFilters;
 using EMall.PipelineFilters.ResultFilters.Options;
 using EMall.ViewModels.ModelBinders.Providers;
+using System.Security.Claims;
 
 namespace EMall
 {
@@ -167,6 +168,41 @@ namespace EMall
 
             // Use authorization.
             app.UseAuthorization();
+
+            /*
+             * Налага се да напиша този междинен софтуер, защото ако потребител(регистриран) 
+             * гледа и добави нещо в количката като гост - ако влезе после в профила си, нещата му
+             * изчезват. За това се налага да обединявам количката на госта(не-логнатия регистриран потребител)
+             * с количката на потребител(същия този гост, след като си влезе в профила). Така нещата в количката не 
+             * му се губят.
+             */
+            // Custom middleware for unioning guest cart with user cart.
+            app.Use(async (httpContext, nextMiddleware) =>
+            {
+                // The ID of the guest.
+                string? guestId = string.Empty;
+
+                // Check if the user is authenticated + have we cart cookie with guest ID?
+                // If both are true that`s means the user first has been guest, after that has logged-in.
+                bool cartsNeedMerge
+                    = httpContext.User.Identity!.IsAuthenticated &&
+                      httpContext.Request.Cookies.TryGetValue(CartOwnerMetadataService.CookieName, out guestId);
+
+                if (cartsNeedMerge)
+                {
+                    // Get the cart service + user ID from the ASP.NET Identity system cookie.
+                    var cartService = app.Services.GetRequiredService<ICartService>();
+                    var userId = httpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+                    // Merge guest`s carts with user`s cart and
+                    // delete the guest cart cookie with his ID.
+                    await cartService.MergeAsync(guestId!, userId!);
+                    httpContext.Response.Cookies.Delete(CartOwnerMetadataService.CookieName);
+                }
+
+                // Call next middleware.
+                await nextMiddleware.Invoke();
+            });
 
             // Make session/session cookie.
             app.UseSession();
