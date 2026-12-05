@@ -68,6 +68,16 @@
         public static class CartItemRelated
         {
             public const string NullContextInContextAccessor = "The HttpContext in the accessor is null!";
+            public const string NoItemsForSpecifiedUser = "The cart of the specified user is empty!";
+            public const string NullOwnerId = "The ID of the owner is null!";
+            public const string InvalidProductId = "The ID of the product should not be negative or zero!";
+            public const string InvalidQuantity = "The quantity of the product should not be negative or zero!";
+
+            public const string UnableToMapCartItemToCartItemServiceModel
+                = "AutoMapper: Unable to map CartItem to CartItemServiceModel!";
+
+            public const string NullGuestId = "The ID of the guest is null!";
+            public const string NullUserId = "The ID of the logged-in user is null!";
         }
     }
 }

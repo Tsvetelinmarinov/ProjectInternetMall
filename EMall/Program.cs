@@ -70,6 +70,7 @@ namespace EMall
             builder.Services.AddScoped<IOrderService, OrderService>();
             builder.Services.AddScoped<IProductService, ProductService>();
             builder.Services.AddScoped<ICartOwnerMetadata, CartOwnerMetadataService>();
+            builder.Services.AddScoped<ICartService, CartService>();
 
             // Add AutoMapper.
             builder.Services.AddAutoMapper((mappingConfig) =>
