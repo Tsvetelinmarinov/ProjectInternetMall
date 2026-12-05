@@ -29,6 +29,7 @@ namespace EMall.Data.Repositories
         public async Task<IQueryable<CartItem>> GetAllAsync(string ownerId)
             => this._db
                 .CartItems
+                .Include((cartItem) => cartItem.Product)
                 .Where((cartItem) => cartItem.OwnerId == ownerId)
                 .AsNoTracking()
                 ?? throw new DbException(NoItemsForSpecifiedUser);
