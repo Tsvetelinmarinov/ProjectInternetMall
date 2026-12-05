@@ -1,4 +1,5 @@
 ﻿using EMall.Core.ServiceModels;
+using EMall.Data.EntityModels;
 
 namespace EMall.Core.Services.Interfaces
 {
@@ -7,6 +8,14 @@ namespace EMall.Core.Services.Interfaces
     /// </summary>
     public interface IProductService
     {
+        /// <summary>
+        /// Gets all products that belong to a category.
+        /// </summary>
+        /// <param name="categoryId">The identifier of the category.</param>
+        /// <returns>A task that represents the asynchronous operation. The task result contains the products in the specified
+        /// category.</returns>
+        Task<IEnumerable<Product>> GetAllProductsForCategory(int categoryId);
+
         /// <summary>
         ///  Adds product to the database.
         /// </summary>

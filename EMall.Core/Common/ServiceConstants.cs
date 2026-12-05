@@ -60,6 +60,8 @@
 
             public const string ProductIdShouldNotBeNegativeOrZero
                 = "The ID of the product should not be negative or zero!";
+
+            public const string InvalidProductCategoryId = "Invalid category ID! Unknown category!";
         }
 
         /// <summary>

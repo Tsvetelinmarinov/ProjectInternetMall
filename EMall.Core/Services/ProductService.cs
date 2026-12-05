@@ -15,6 +15,23 @@ namespace EMall.Core.Services
         : IProductService
     {
         /// <summary>
+        /// Gets all products that belong to a category.
+        /// </summary>
+        /// <param name="categoryId">The identifier of the category.</param>
+        /// <returns>A task that represents the asynchronous operation. The task result contains the products in the specified
+        /// category.</returns>
+        public async Task<IEnumerable<Product>> GetAllProductsForCategory(int categoryId)
+        {
+            if (categoryId < 1 || categoryId > 6)
+            {
+                throw new ServiceException(InvalidProductCategoryId);
+            }
+
+            var products = await productRepository.AllAsNoTracking();
+            return [.. products.Where((product) => product.CategoryId == categoryId)]; 
+        }
+
+        /// <summary>
         ///  Adds product to the database.
         /// </summary>
         /// <param name="productServiceModel">
