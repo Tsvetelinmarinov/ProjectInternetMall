@@ -6,7 +6,6 @@ namespace EMall.Controllers
     /// <summary>
     ///  Describes core controller functionality for all other Controllers.
     /// </summary>
-    [Authorize]
     public class CoreController : Controller
     {
         /// <summary>

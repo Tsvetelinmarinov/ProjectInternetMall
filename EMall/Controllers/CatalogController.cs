@@ -11,7 +11,6 @@ namespace EMall.Controllers
     /// <summary>
     ///  Provides endpoints for Catalog page.
     /// </summary>
-    [AllowAnonymous]
     public class CatalogController(ICategoryService categoryService, IMapper mapper) : CoreController
     {
         [HttpGet]
