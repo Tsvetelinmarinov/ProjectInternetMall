@@ -37,7 +37,7 @@
 
     .customer-order {
         display: grid;
-        grid-template-columns: minmax(7rem, 1fr) minmax(8rem, 1.1fr) minmax(8rem, 1fr) auto;
+        grid-template-columns: minmax(6rem, .8fr) minmax(8rem, 1.1fr) minmax(7rem, .9fr) auto auto;
         align-items: center;
         gap: 1rem;
         padding: 1rem 1.1rem;
@@ -68,6 +68,41 @@
 
     .customer-order-total {
         white-space: nowrap;
+    }
+
+    .customer-order-actions {
+        justify-self: end;
+    }
+
+    .customer-order-view {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: .45rem;
+        min-height: 2.6rem;
+        padding: .55rem .9rem;
+        border: 1px solid #17606c;
+        border-radius: .7rem;
+        background: #17606c;
+        color: #fff;
+        font-size: .85rem;
+        font-weight: 650;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: background-color .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+    }
+
+    .customer-order-view:hover {
+        transform: translateY(-1px);
+        border-color: #104c56;
+        background: #104c56;
+        color: #fff;
+        box-shadow: 0 .4rem .8rem -.45rem rgba(14, 59, 67, .55);
+    }
+
+    .customer-order-view:focus-visible {
+        outline: 3px solid rgba(23, 96, 108, .3);
+        outline-offset: 3px;
     }
 
     .order-status {
@@ -117,11 +152,20 @@
         .customer-order-status {
             justify-self: start;
         }
+
+        .customer-order-actions {
+            justify-self: end;
+        }
     }
 
     @@media (prefers-reduced-motion: reduce) {
-        .customer-order {
+        .customer-order,
+        .customer-order-view {
             transition: none;
+        }
+
+        .customer-order-view:hover {
+            transform: none;
         }
     }
 </style>
@@ -162,14 +206,17 @@ else
                     <div class="customer-order-status">
                         <span class="order-status @StatusClass(order.Status)">@StatusLabel(order.Status)</span>
                     </div>
+                    <div class="customer-order-actions">
+                        <a class="customer-order-view"
+                           asp-area=""
+                           asp-controller="Orders"
+                           asp-action="OrderDetails"
+                           asp-route-id="@order.OrderId">
+                            <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                            <span>Преглед</span>
+                        </a>
+                    </div>
                 </article>
-                <a class="btn btn-outline-success"
-                        asp-area=""
-                        asp-controller="Orders"
-                        asp-action="OrderDetails"
-                        asp-route-id="@order.OrderId">
-                        Преглед
-                </a>
             }
         </div>
     </section>
