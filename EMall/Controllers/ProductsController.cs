@@ -19,7 +19,12 @@ namespace EMall.Controllers
 
 
         [HttpGet]
-        public async Task<IActionResult> LoadProducts(int categoryId, int page = 1)
+        public async Task<IActionResult> LoadProducts(
+            int categoryId,
+            string? searchTerm = null,
+            string? sortBy = "name",
+            string? sortDirectory = "asc",
+            int page = 1)
         {
             const int pageSize = 20;
             var products = await this._productService.GetAllProductsForCategory(categoryId);
@@ -27,24 +32,51 @@ namespace EMall.Controllers
             var productViewModels = this._autoMapper.Map<IEnumerable<ProductViewModel>>(products)
                 ?? throw new WebException(UnableToMapProductServiceModelsToProductViewModels);
 
-            var allProducts = productViewModels.ToList();
-            var totalPages = Math.Max(1, (int)Math.Ceiling(allProducts.Count / (double)pageSize));
+            searchTerm = searchTerm?.Trim() ?? string.Empty;
+            sortBy = sortBy?.ToLowerInvariant() == "price" ? "price" : "name";
+            sortDirectory = string.Equals(sortDirectory, "desc", StringComparison.OrdinalIgnoreCase)
+                ? "desc"
+                : "asc";
+
+            var filteredProducts = productViewModels.Where(product =>
+                string.IsNullOrEmpty(searchTerm)
+                || product.ProductName.Contains(searchTerm, StringComparison.CurrentCultureIgnoreCase)
+                || (product.Description ?? string.Empty).Contains(searchTerm, StringComparison.CurrentCultureIgnoreCase));
+
+            filteredProducts = (sortBy, sortDirectory) switch
+            {
+                ("price", "desc") => filteredProducts.OrderByDescending(product => product.Price),
+                ("price", _) => filteredProducts.OrderBy(product => product.Price),
+                ("name", "desc") => filteredProducts.OrderByDescending(product => product.ProductName, StringComparer.CurrentCultureIgnoreCase),
+                _ => filteredProducts.OrderBy(product => product.ProductName, StringComparer.CurrentCultureIgnoreCase)
+            };
+
+            var matchingProducts = filteredProducts.ToList();
+            var totalPages = Math.Max(1, (int)Math.Ceiling(matchingProducts.Count / (double)pageSize));
             var currentPage = Math.Clamp(page, 1, totalPages);
+            var pageProducts = matchingProducts
+                .Skip((currentPage - 1) * pageSize)
+                .Take(pageSize)
+                .ToList();
 
             ViewBag.CategoryId = categoryId;
+            ViewBag.SearchTerm = searchTerm;
+            ViewBag.SortBy = sortBy;
+            ViewBag.SortDirectory = sortDirectory;
 
             var catalogViewModel = new ProductCatalogViewModel
             {
-                Products = [.. 
-                    allProducts
-                        .Skip((currentPage - 1) * pageSize)
-                        .Take(pageSize)
-                ],
+                Products = pageProducts,
                 CurrentPage = currentPage,
                 TotalPages = totalPages,
-                TotalItems = allProducts.Count,
+                TotalItems = matchingProducts.Count,
                 PageSize = pageSize
             };
+
+            if (Request.Headers.XRequestedWith == "XMLHttpRequest")
+            {
+                return PartialView("_ProductSearchResults", catalogViewModel);
+            }
 
             return View(catalogViewModel);
         }

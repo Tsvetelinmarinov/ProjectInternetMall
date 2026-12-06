@@ -1,0 +1,134 @@
+@model ProductCatalogViewModel
+
+@{
+    var categoryId = ViewBag.CategoryId is int selectedCategoryId ? selectedCategoryId : 0;
+    var sortBy = ViewBag.SortBy as string ?? "name";
+    var sortDirectory = ViewBag.SortDirectory as string ?? "asc";
+    var searchTerm = ViewBag.SearchTerm as string ?? string.Empty;
+
+    string PageUrl(int pageNumber) => Url.Action("LoadProducts", "Products", new
+    {
+        categoryId,
+        sortBy,
+        sortDirectory,
+        searchTerm,
+        page = pageNumber
+    }) ?? "#";
+}
+
+<div id="productSearchResultsContent" data-visible-items="@Model.Products.Count()" data-total-items="@Model.TotalItems" data-current-page="@Model.CurrentPage" data-total-pages="@Model.TotalPages">
+<div class="catalog-results-summary" role="status">
+    <span><strong>@Model.TotalItems</strong> @(Model.TotalItems == 1 ? "продукт" : "продукта")</span>
+    @if (Model.TotalPages > 1)
+    {
+        <span>Страница @Model.CurrentPage от @Model.TotalPages</span>
+    }
+</div>
+
+@if (!Model.Products.Any())
+{
+    <div class="catalog-empty-state">
+        <span class="catalog-empty-icon" aria-hidden="true"><i class="bi bi-search"></i></span>
+        <h2>Няма намерени продукти</h2>
+        <p>Промени думата за търсене или избери друга категория.</p>
+    </div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-4" id="productsGrid">
+        @foreach (var product in Model.Products)
+        {
+            var mainImage = product.ImageUrls?.FirstOrDefault() ?? "/images/no-image.png";
+            var secondaryImage = product.ImageUrls?.Skip(1).FirstOrDefault();
+
+            <div class="col product-card-wrapper">
+                <article class="product-card h-100 d-flex flex-column">
+                    <div class="product-image-box position-relative overflow-hidden">
+                        <span class="product-category-badge">@product.Category.CategoryName</span>
+                        @if (product.Claims is not null && product.Claims.Any())
+                        {
+                            var topClaim = product.Claims.First();
+                            <span class="product-claim-badge" title="@topClaim.ClaimName: @topClaim.ClaimValue">@topClaim.ClaimValue</span>
+                        }
+
+                        <a asp-controller="Products" asp-action="Details" asp-route-id="@product.ProductId" class="d-block h-100" tabindex="-1" aria-hidden="true">
+                            <img src="@mainImage" alt="@product.ProductName" loading="lazy" class="product-img primary-img @(secondaryImage is not null ? "has-secondary" : string.Empty)" />
+                            @if (secondaryImage is not null)
+                            {
+                                <img src="@secondaryImage" alt="" loading="lazy" class="product-img secondary-img" />
+                            }
+                        </a>
+                        <div class="image-overlay-actions">
+                            <a asp-controller="Products" asp-action="Details" asp-route-id="@product.ProductId" class="btn btn-light btn-sm rounded-pill shadow-sm fw-semibold px-3 quick-view-btn">
+                                <i class="bi bi-eye me-1" aria-hidden="true"></i>Преглед
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="product-body p-3 p-xl-4 d-flex flex-column flex-grow-1">
+                        <h2 class="product-title h6 fw-bold mb-2">
+                            <a asp-controller="Products" asp-action="Details" asp-route-id="@product.ProductId" class="text-decoration-none text-dark">@product.ProductName</a>
+                        </h2>
+                        <p class="product-desc text-muted small mb-3 flex-grow-1">@product.Description</p>
+
+                        <div class="d-flex align-items-baseline justify-content-between mb-3 pt-2 border-top border-light-subtle">
+                            <div>
+                                <span class="text-muted small d-block">Цена</span>
+                                <span class="product-price fw-bolder text-dark">@product.Price.ToString("F2") <small class="fs-6 fw-semibold text-primary">лв.</small></span>
+                            </div>
+                            <span class="text-success small fw-medium"><i class="bi bi-check-circle-fill me-1" aria-hidden="true"></i>В наличност</span>
+                        </div>
+
+                        <div class="product-actions d-flex gap-2">
+                            <a asp-controller="Products" asp-action="Details" asp-route-id="@product.ProductId" class="btn btn-outline-secondary btn-view flex-shrink-0" title="Детайлен преглед">
+                                <i class="bi bi-eye" aria-hidden="true"></i><span class="d-none d-xxl-inline ms-1">Преглед</span>
+                            </a>
+                            <button type="button" class="btn btn-primary btn-add-cart flex-grow-1 fw-semibold" data-product-id="@product.ProductId" data-product-name="@product.ProductName" onclick="addToCart(this)">
+                                <i class="bi bi-cart-plus me-1 btn-icon" aria-hidden="true"></i><span class="btn-text">В количката</span>
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        }
+    </div>
+
+    @if (Model.TotalPages > 1)
+    {
+        var startPage = Math.Max(1, Model.CurrentPage - 2);
+        var endPage = Math.Min(Model.TotalPages, Model.CurrentPage + 2);
+        <nav aria-label="Странициране на продукти" class="mt-5 pt-3">
+            <ul class="pagination pagination-modern justify-content-center align-items-center gap-2">
+                <li class="page-item @(!Model.HasPreviousPage ? "disabled" : string.Empty)">
+                    <a class="page-link rounded-pill px-3" href="@PageUrl(Model.CurrentPage - 1)" data-page="@(Model.CurrentPage - 1)" aria-label="Предишна страница"><i class="bi bi-chevron-left" aria-hidden="true"></i><span class="d-none d-sm-inline ms-1">Предишна</span></a>
+                </li>
+                @if (startPage > 1)
+                {
+                    <li class="page-item"><a class="page-link rounded-circle" href="@PageUrl(1)" data-page="1">1</a></li>
+                    @if (startPage > 2)
+                    {
+                        <li class="page-item disabled"><span class="page-link border-0 bg-transparent">...</span></li>
+                    }
+                }
+                @for (var pageNumber = startPage; pageNumber <= endPage; pageNumber++)
+                {
+                    <li class="page-item @(pageNumber == Model.CurrentPage ? "active" : string.Empty)">
+                        <a class="page-link rounded-circle" href="@PageUrl(pageNumber)" data-page="@pageNumber" aria-current="@(pageNumber == Model.CurrentPage ? "page" : null)">@pageNumber</a>
+                    </li>
+                }
+                @if (endPage < Model.TotalPages)
+                {
+                    @if (endPage < Model.TotalPages - 1)
+                    {
+                        <li class="page-item disabled"><span class="page-link border-0 bg-transparent">...</span></li>
+                    }
+                    <li class="page-item"><a class="page-link rounded-circle" href="@PageUrl(Model.TotalPages)" data-page="@Model.TotalPages">@Model.TotalPages</a></li>
+                }
+                <li class="page-item @(!Model.HasNextPage ? "disabled" : string.Empty)">
+                    <a class="page-link rounded-pill px-3" href="@PageUrl(Model.CurrentPage + 1)" data-page="@(Model.CurrentPage + 1)" aria-label="Следваща страница"><span class="d-none d-sm-inline me-1">Следваща</span><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+                </li>
+            </ul>
+        </nav>
+    }
+}
+</div>
