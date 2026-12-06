@@ -1,0 +1,105 @@
+﻿@model ProductViewModel
+
+@{
+    ViewData["Title"] = Model.ProductName;
+    var images = Model.ImageUrls?.Where(u => !string.IsNullOrWhiteSpace(u)).ToList() ?? new List<string>();
+    var mainImage = images.FirstOrDefault() ?? "/images/placeholder-product.png";
+}
+
+<link rel="stylesheet" href="~/css/productDetailsPageDesign.css"/>
+
+<div class="container py-4 py-lg-5">
+    <div class="mb-3 anim-enter">
+        <a asp-action="Index" class="text-decoration-none text-secondary d-inline-flex align-items-center gap-2 fw-medium">
+            <span>&larr;</span>
+            <span>Назад към каталога</span>
+        </a>
+    </div>
+
+    <div class="product-shell p-4 p-md-5 anim-enter anim-delay-1">
+        <div class="row g-4 g-lg-5 align-items-start">
+            <!-- Лява колона: Галерия -->
+            <div class="col-lg-6">
+                <div class="gallery-stage">
+                    <img id="mainProductImage" src="@mainImage" alt="@Model.ProductName" />
+                </div>
+
+                @if (images.Count > 1)
+                {
+                    <div class="d-flex flex-wrap gap-2 mt-3" id="thumbnailStrip">
+                        @for (var i = 0; i < images.Count; i++)
+                        {
+                            var imgUrl = images[i];
+                            var activeClass = i == 0 ? "active" : "";
+                            <button type="button"
+                                    class="thumb-btn @activeClass"
+                                    data-img-src="@imgUrl"
+                                    aria-label="Снимка @(i + 1) за @Model.ProductName">
+                                <img src="@imgUrl" alt="@Model.ProductName - миниатюра @(i + 1)" loading="lazy" />
+                            </button>
+                        }
+                    </div>
+                }
+            </div>
+
+            <!-- Дясна колона: Детайли за продукта -->
+            <div class="col-lg-6 d-flex flex-column gap-3 anim-enter anim-delay-2">
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                    <span class="category-pill">
+                        <span>&#9670;</span>
+                        <span>@(Model.Category?.CategoryName ?? "Категория")</span>
+                    </span>
+                    <span class="text-muted small">SKU #@Model.ProductId</span>
+                </div>
+
+                <h1 class="fw-bold mb-0" style="letter-spacing: -0.025em;">@Model.ProductName</h1>
+
+                <div class="price-tag">
+                    @Model.Price.ToString("N2") <span class="fs-5 fw-semibold text-secondary">€</span>
+                </div>
+
+                <hr class="my-1 border-light-subtle" />
+
+                <div>
+                    <h2 class="h6 text-uppercase text-muted fw-semibold mb-2" style="letter-spacing: 0.06em;">
+                        Описание
+                    </h2>
+                    <p class="text-secondary lh-lg mb-0">
+                        @Model.Description
+                    </p>
+                </div>
+
+                @if (Model.Claims != null && Model.Claims.Any())
+                {
+                    <div class="mt-2 anim-enter anim-delay-3">
+                        <h2 class="h6 text-uppercase text-muted fw-semibold mb-2" style="letter-spacing: 0.06em;">
+                            Спецификации и акценти
+                        </h2>
+                        <div class="d-flex flex-wrap gap-2">
+                            @foreach (var claim in Model.Claims)
+                            {
+                                <div class="claim-chip">
+                                    <span class="text-primary fw-bold">&#10003;</span>
+                                    <span>@claim</span>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+
+                <div class="d-flex flex-column flex-sm-row gap-3 mt-4 pt-2">
+                    <button type="button"
+                            id="addToCartBtn"
+                            data-product-id="@Model.ProductId"
+                            class="btn btn-modern-primary flex-grow-1">
+                        Добави в количката
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/productDetailsPageFunctionality.js"></script>
+}
