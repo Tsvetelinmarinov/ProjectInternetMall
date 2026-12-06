@@ -151,6 +151,9 @@ namespace EMall
             // Validate anty-forgery token to preven from CSRF(Cross-Site Request Forgery).
             app.UseAntiforgery();
 
+            // Serve files uploaded to wwwroot after the application was built.
+            app.UseStaticFiles();
+
             // Maps endpoint for files in wwwroot.
             app.MapStaticAssets();
 

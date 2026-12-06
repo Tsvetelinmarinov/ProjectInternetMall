@@ -1,6 +1,4 @@
 ﻿using AutoMapper;
-using Azure;
-using EMall.Core.ServiceModels;
 using EMall.Core.Services.Interfaces;
 using EMall.Exceptions;
 using EMall.ViewModels;
@@ -79,6 +77,17 @@ namespace EMall.Controllers
             }
 
             return View(catalogViewModel);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Details([FromQuery] int productId)
+        {
+            var productServiceModel = await this._productService.FindByIdAsync(productId);
+
+            var productViewModel
+                = this._autoMapper.Map<ProductViewModel>(productServiceModel);
+
+            return View(productViewModel);
         }
     }
 }

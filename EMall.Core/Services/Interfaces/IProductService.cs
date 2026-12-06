@@ -40,5 +40,15 @@ namespace EMall.Core.Services.Interfaces
         /// <param name="id">The ID of the product to be deleted.</param>
         /// <returns><see cref="IEnumerable{string}"/> with the product image urls.</returns>
         Task<IEnumerable<string>> DeleteAndReturnImageUrlsAsync(int id);
+
+        /// <summary>
+        /// Finds a product by its identifier.
+        /// </summary>
+        /// <param name="id">The product identifier.</param>
+        /// <returns>
+        ///  A task that represents the asynchronous operation. The task result contains the product with the specified
+        ///  identifier.
+        /// </returns>
+        Task<ProductServiceModel> FindByIdAsync(int id);
     }
 }

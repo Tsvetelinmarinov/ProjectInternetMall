@@ -58,10 +58,14 @@
             public const string UnableToMapProductServiceModelToProduct
                 = "AutoMapper: Unable to map ProductServiceModel to Product entity!";
 
+            public const string UnableToMapProductToProductServiceModel
+                = "AutoMapper: Unable to map Product entity to ProductServiceModel!";
+
             public const string ProductIdShouldNotBeNegativeOrZero
                 = "The ID of the product should not be negative or zero!";
 
             public const string InvalidProductCategoryId = "Invalid category ID! Unknown category!";
+            public const string InvalidProductId = "The ID of the product should not be negative or zero!";
         }
 
         /// <summary>

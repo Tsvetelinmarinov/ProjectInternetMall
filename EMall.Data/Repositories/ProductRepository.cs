@@ -23,6 +23,14 @@ namespace EMall.Data.Repositories
                 .AsNoTracking()
                 .ToListAsync();
 
+        public async Task<Product> FindWithDetailsByIdAsync(int id)
+            => await this.DbContext.Products
+                .Include(product => product.Images)
+                .Include(product => product.Category)
+                .AsNoTracking()
+                .FirstOrDefaultAsync(product => product.ProductId == id)
+                ?? throw new DbException(NoSuchProductInDb);
+
         public async Task<IEnumerable<string>> UpdateAsync(Product product, bool replaceImages)
         {
             var existingProduct = await this.DbContext.Products

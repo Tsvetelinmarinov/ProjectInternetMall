@@ -36,7 +36,8 @@ namespace EMall.Areas.Administration.Controllers
                     ProductsCount = (category.Products ??[]).Count()
                 });
 
-            var allOrders = (await ordersService.GetAllOrders("date", "asc")).ToList();
+            var allOrders = (await ordersService.GetAllOrders("date", "desc")).ToList();
+            var totalRevenue = allOrders.Sum(order => order.TotalPrice);
 
             var recentOrders = allOrders
                 .Take(5)
@@ -68,7 +69,7 @@ namespace EMall.Areas.Administration.Controllers
                 OrdersCount = allOrders.Count,
                 UsersCount = await userManager.Users.CountAsync(),
                 NewUsersThisWeek = 0,
-                RevenueThisMonth = recentOrders.Sum((orderModel) => orderModel.TotalPrice),
+                TotalRevenue = totalRevenue,
                 Categories = [.. categoryStatViewModels],
                 RecentOrders = recentOrders,
                 LowStock = []

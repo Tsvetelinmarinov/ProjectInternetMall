@@ -108,5 +108,28 @@ namespace EMall.Core.Services
             var imageUrls = await productRepository.DeleteAndReturnImageUrlsAsync(id);
             return imageUrls;
         }
+
+        /// <summary>
+        /// Finds a product by its identifier.
+        /// </summary>
+        /// <param name="id">The product identifier.</param>
+        /// <returns>
+        ///  A task that represents the asynchronous operation. The task result contains the product with the specified
+        ///  identifier.
+        /// </returns>
+        public async Task<ProductServiceModel> FindByIdAsync(int id)
+        {
+            if (id <= 0)
+            {
+                throw new ServiceException(InvalidProductId);
+            }
+
+            var product = await productRepository.FindWithDetailsByIdAsync(id);
+
+            var productServiceModel = mapper.Map<ProductServiceModel>(product)
+                ?? throw new ServiceException(UnableToMapProductToProductServiceModel);
+
+            return productServiceModel;
+        }
     }
 }

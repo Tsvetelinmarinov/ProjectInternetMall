@@ -33,9 +33,9 @@ public class AdminDashboardViewModel
     public int NewUsersThisWeek { get; set; }
 
     /// <summary>
-    ///  Total revenue for the mount.
+    ///  Total value of all orders.
     /// </summary>
-    public decimal RevenueThisMonth { get; set; }
+    public decimal TotalRevenue { get; set; }
 
     /// <summary>
     ///  Categories.

@@ -2,104 +2,105 @@
 
 @{
     ViewData["Title"] = Model.ProductName;
-    var images = Model.ImageUrls?.Where(u => !string.IsNullOrWhiteSpace(u)).ToList() ?? new List<string>();
+    var images = Model.ImageUrls?.Where(url => !string.IsNullOrWhiteSpace(url)).ToList() ?? [];
     var mainImage = images.FirstOrDefault() ?? "/images/placeholder-product.png";
 }
 
-<link rel="stylesheet" href="~/css/productDetailsPageDesign.css"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+<link rel="stylesheet" href="~/css/productDetailsPageDesign.css" asp-append-version="true" />
 
-<div class="container py-4 py-lg-5">
-    <div class="mb-3 anim-enter">
-        <a asp-action="Index" class="text-decoration-none text-secondary d-inline-flex align-items-center gap-2 fw-medium">
-            <span>&larr;</span>
-            <span>Назад към каталога</span>
+<main class="container product-details-page py-4 py-lg-5">
+    <nav class="details-breadcrumb" aria-label="Навигация">
+        <a asp-controller="Catalog" asp-action="Index">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i>
+            <span>Обратно към каталога</span>
         </a>
-    </div>
+        <span aria-hidden="true">/</span>
+        <span>@(Model.Category?.CategoryName ?? "Продукти")</span>
+    </nav>
 
-    <div class="product-shell p-4 p-md-5 anim-enter anim-delay-1">
-        <div class="row g-4 g-lg-5 align-items-start">
-            <!-- Лява колона: Галерия -->
-            <div class="col-lg-6">
+    <article class="product-detail-card">
+        <div class="row g-0">
+            <section class="col-lg-6 product-detail-gallery" aria-label="Снимки на @Model.ProductName">
                 <div class="gallery-stage">
+                    <span class="gallery-category"><i class="bi bi-grid" aria-hidden="true"></i> @(Model.Category?.CategoryName ?? "Категория")</span>
                     <img id="mainProductImage" src="@mainImage" alt="@Model.ProductName" />
+                    @if (images.Count > 1)
+                    {
+                        <span class="gallery-image-count"><i class="bi bi-images" aria-hidden="true"></i> @images.Count снимки</span>
+                    }
                 </div>
 
                 @if (images.Count > 1)
                 {
-                    <div class="d-flex flex-wrap gap-2 mt-3" id="thumbnailStrip">
+                    <div class="product-thumbnails" id="thumbnailStrip" aria-label="Избери снимка">
                         @for (var i = 0; i < images.Count; i++)
                         {
                             var imgUrl = images[i];
-                            var activeClass = i == 0 ? "active" : "";
+                            var isActive = i == 0;
                             <button type="button"
-                                    class="thumb-btn @activeClass"
+                                    class="thumb-btn @(isActive ? "active" : string.Empty)"
                                     data-img-src="@imgUrl"
+                                    aria-pressed="@isActive"
                                     aria-label="Снимка @(i + 1) за @Model.ProductName">
-                                <img src="@imgUrl" alt="@Model.ProductName - миниатюра @(i + 1)" loading="lazy" />
+                                <img src="@imgUrl" alt="" loading="lazy" />
                             </button>
                         }
                     </div>
                 }
-            </div>
+            </section>
 
-            <!-- Дясна колона: Детайли за продукта -->
-            <div class="col-lg-6 d-flex flex-column gap-3 anim-enter anim-delay-2">
-                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
-                    <span class="category-pill">
-                        <span>&#9670;</span>
-                        <span>@(Model.Category?.CategoryName ?? "Категория")</span>
-                    </span>
-                    <span class="text-muted small">SKU #@Model.ProductId</span>
+            <section class="col-lg-6 product-detail-info">
+                <div class="product-detail-meta">
+                    <span class="product-code"><i class="bi bi-upc-scan" aria-hidden="true"></i> Код на продукта: @Model.ProductId</span>
+                    <span class="availability"><span aria-hidden="true"></span> В наличност</span>
                 </div>
 
-                <h1 class="fw-bold mb-0" style="letter-spacing: -0.025em;">@Model.ProductName</h1>
+                <h1>@Model.ProductName</h1>
 
-                <div class="price-tag">
-                    @Model.Price.ToString("N2") <span class="fs-5 fw-semibold text-secondary">€</span>
+                <div class="detail-price-block">
+                    <span class="detail-price-label">Цена</span>
+                    <p class="detail-price">@Model.Price.ToString("N2") <span>лв.</span></p>
                 </div>
 
-                <hr class="my-1 border-light-subtle" />
-
-                <div>
-                    <h2 class="h6 text-uppercase text-muted fw-semibold mb-2" style="letter-spacing: 0.06em;">
-                        Описание
-                    </h2>
-                    <p class="text-secondary lh-lg mb-0">
-                        @Model.Description
-                    </p>
+                <div class="detail-description">
+                    <h2>За продукта</h2>
+                    <p>@Model.Description</p>
                 </div>
 
-                @if (Model.Claims != null && Model.Claims.Any())
+                @if (Model.Claims is not null && Model.Claims.Any())
                 {
-                    <div class="mt-2 anim-enter anim-delay-3">
-                        <h2 class="h6 text-uppercase text-muted fw-semibold mb-2" style="letter-spacing: 0.06em;">
-                            Спецификации и акценти
-                        </h2>
-                        <div class="d-flex flex-wrap gap-2">
+                    <section class="detail-specifications" aria-labelledby="specificationsTitle">
+                        <h2 id="specificationsTitle">Характеристики</h2>
+                        <ul>
                             @foreach (var claim in Model.Claims)
                             {
-                                <div class="claim-chip">
-                                    <span class="text-primary fw-bold">&#10003;</span>
-                                    <span>@claim</span>
-                                </div>
+                                <li><i class="bi bi-check2" aria-hidden="true"></i><span>@claim.ClaimName</span><strong>@claim.ClaimValue</strong></li>
                             }
-                        </div>
-                    </div>
+                        </ul>
+                    </section>
                 }
 
-                <div class="d-flex flex-column flex-sm-row gap-3 mt-4 pt-2">
+                <div class="detail-purchase">
                     <button type="button"
                             id="addToCartBtn"
                             data-product-id="@Model.ProductId"
-                            class="btn btn-modern-primary flex-grow-1">
-                        Добави в количката
+                            class="btn btn-modern-primary">
+                        <i class="bi bi-bag-plus" aria-hidden="true"></i>
+                        <span>Добави в количката</span>
                     </button>
+                    <p><i class="bi bi-shield-check" aria-hidden="true"></i> Сигурно и лесно пазаруване</p>
+                    <div id="cartActionMessage" class="cart-action-message" role="status" aria-live="polite" hidden></div>
                 </div>
-            </div>
+            </section>
         </div>
-    </div>
-</div>
+    </article>
+</main>
+
+<form id="cartAntiForgeryForm" class="d-none">
+    @Html.AntiForgeryToken()
+</form>
 
 @section Scripts {
-    <script src="~/js/productDetailsPageFunctionality.js"></script>
+    <script src="~/js/productDetailsPageFunctionality.js" asp-append-version="true"></script>
 }
