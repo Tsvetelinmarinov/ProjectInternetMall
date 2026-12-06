@@ -18,6 +18,8 @@ namespace EMall.Controllers
     {
         #region PrivateFields
 
+        
+
         // Service for the cart.
         private readonly ICartService _cartService = cartService;
 
@@ -27,20 +29,169 @@ namespace EMall.Controllers
         // AutoMapper for mapping CartItemServiceModel -> CartItemViewModel.
         private readonly IMapper _autoMapper = autoMapper;
 
-        #endregion
+        // Checks if the current request is from client-side JS, so it`s AJAX.
+        private bool IsAjaxRequest
+            => this.Request.Headers.XRequestedWith == AJAX;
 
+        #endregion
         #region Endpoints
 
+        [HttpGet]
         public async Task<IActionResult> Index()
         {
-            var cartItemServiceModels
-                = await this._cartService.GetAllAsync(await this._cartOwnerMetadata.GetOwnerId());
+            var ownerId = await this._cartOwnerMetadata.GetOwnerId();
+            return View(await this.GetCartItemsAsync(ownerId));
+        }
 
-            var cartItemViewModels =
-                this._autoMapper.Map<IEnumerable<CartItemViewModel>>(cartItemServiceModels)
-                 ?? throw new WebException(UnableToMapCartItemServiceModelsToCartItemViewModels);
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AddAsync([FromQuery] int productId)
+        {
+            if (productId <= 0)
+            {
+                return BadRequest(new { message = InvalidProductID });
+            }
 
-            return View(cartItemViewModels);
+            var ownerId = await this._cartOwnerMetadata.GetOwnerId();
+            await this._cartService.AddAsync(ownerId, productId, 1);
+
+            return Ok(new { success = true });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateQuantity(int productId, int quantity)
+        {
+            if (productId <= 0)
+            {
+                return BadRequest(new { message = InvalidProductID });
+            }
+
+            if (quantity is < 1 or > 100)
+            {
+                return BadRequest(new { message = InvalidQuantity });
+            }
+
+            var ownerId = await this._cartOwnerMetadata.GetOwnerId();
+            await this._cartService.UpdateQuantityAsync(ownerId, productId, quantity);
+
+            if (this.IsAjaxRequest is false)
+            {
+                return RedirectToAction(nameof(Index));
+            }
+
+            var cartItems = await this.GetCartItemsAsync(ownerId);
+            var updatedItem = cartItems.FirstOrDefault(item => item.ProductId == productId);
+
+            if (updatedItem?.Product is null)
+            {
+                return NotFound(new { message = ProductNotFoundInCart });
+            }
+
+            var cartTotal = cartItems.Sum(item => (item.Product?.Price ?? 0) * item.Quantity);
+            var lineTotal = updatedItem.Product.Price * updatedItem.Quantity;
+
+            return Ok(new
+            {
+                success = true,
+                quantity = updatedItem.Quantity,
+                lineTotal = lineTotal.ToString("C"),
+                cartTotal = cartTotal.ToString("C")
+            });
+        }
+
+        [HttpPost] 
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Remove(int productId)
+        {
+            if (productId <= 0)
+            {
+                return BadRequest(new { message = InvalidProductID });
+            }
+
+            var ownerId = await this._cartOwnerMetadata.GetOwnerId();
+            await this._cartService.RemoveAsync(ownerId, productId);
+
+            if (this.IsAjaxRequest is false)
+            {
+                return RedirectToAction(nameof(Index));
+            }
+
+            var cartItems = await this.GetCartItemsAsync(ownerId);
+            var cartTotal = cartItems.Sum(item => (item.Product?.Price ?? 0) * item.Quantity);
+
+            return Ok(new
+            {
+                success = true,
+                itemCount = cartItems.Count,
+                cartTotal = cartTotal.ToString("C")
+            });
+        }
+
+        [HttpGet] 
+        public async Task<IActionResult> Checkout()
+        {
+            var ownerId = await this._cartOwnerMetadata.GetOwnerId();
+            var cartItems = await this.GetCartItemsAsync(ownerId);
+
+            if (cartItems.Count == 0)
+            {
+                return RedirectToAction(nameof(Index));
+            }
+
+            return View(cartItems);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SelectPaymentMethod([FromForm] string? paymentMethod)
+        {
+            var method = paymentMethod?.Trim().ToLowerInvariant();
+
+            var paymentLabel = method switch
+            {
+                "cash" => "Плащане в брой при доставка",
+                "bank-transfer" => "Банков превод",
+                "epay" => "Карта чрез ePay",
+                "paypal" => "PayPal",
+                _ => null
+            };
+
+            if (paymentLabel is null)
+            {
+                return BadRequest(new { message = InvalidPayment });
+            }
+
+            var ownerId = await this._cartOwnerMetadata.GetOwnerId();
+            var cartItems = await this.GetCartItemsAsync(ownerId);
+
+            if (cartItems.Count == 0)
+            {
+                return RedirectToAction(nameof(Index));
+            }
+
+            ViewBag.SelectedPaymentMethodCode = method;
+            ViewBag.SelectedPaymentMethod = paymentLabel;
+            ViewBag.PaymentNotice = method switch
+            {
+                "cash" => PayWithCash,
+                "bank-transfer" => PayWithBank,
+                _ => PayWithSomeTypeOfCard
+            };
+
+            return View("Checkout", cartItems);
+        }
+
+        #endregion
+        #region Private Functionality
+
+        private async Task<List<CartItemViewModel>> GetCartItemsAsync(string ownerId)
+        {
+            var cartItemServiceModels 
+                = await this._cartService.GetAllAsync(ownerId);
+
+            return this._autoMapper.Map<List<CartItemViewModel>>(cartItemServiceModels)
+                ?? throw new WebException(UnableToMapCartItemServiceModelsToCartItemViewModels);
         }
 
         #endregion

@@ -8,6 +8,8 @@ namespace EMall.Data.Repositories.Interfaces
     /// </summary>
     public interface IProductRepository : IBaseRepository<Product>
     {
+        Task<IEnumerable<Product>> GetAllForCategoryAsync(int categoryId);
+
         Task<IEnumerable<string>> UpdateAsync(Product product, bool replaceImages);
 
         /// <summary>

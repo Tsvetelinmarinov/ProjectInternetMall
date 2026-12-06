@@ -14,7 +14,7 @@ namespace EMall.Core.Services.Interfaces
         /// <param name="categoryId">The identifier of the category.</param>
         /// <returns>A task that represents the asynchronous operation. The task result contains the products in the specified
         /// category.</returns>
-        Task<IEnumerable<Product>> GetAllProductsForCategory(int categoryId);
+        Task<IEnumerable<ProductServiceModel>> GetAllProductsForCategory(int categoryId);
 
         /// <summary>
         ///  Adds product to the database.

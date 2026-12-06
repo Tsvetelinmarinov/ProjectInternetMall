@@ -15,6 +15,14 @@ namespace EMall.Data.Repositories
         RepositoryBase<Product>(dbContext),
         IProductRepository
     {
+        public async Task<IEnumerable<Product>> GetAllForCategoryAsync(int categoryId)
+            => await this.DbContext.Products
+                .Include(product => product.Category)
+                .Include(product => product.Images)
+                .Where(product => product.CategoryId == categoryId)
+                .AsNoTracking()
+                .ToListAsync();
+
         public async Task<IEnumerable<string>> UpdateAsync(Product product, bool replaceImages)
         {
             var existingProduct = await this.DbContext.Products

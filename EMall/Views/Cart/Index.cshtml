@@ -91,6 +91,7 @@
         </div>
     </header>
 
+    <div id="cartContent">
     @if (!Model.Any())
     {
         <div class="cart-empty text-center px-3 py-5">
@@ -122,22 +123,22 @@
                     <tbody>
                         @foreach (var item in Model)
                         {
-                            <tr>
+                            <tr data-cart-row data-product-id="@item.ProductId">
                                 <td>
                                     <div class="cart-product-name">@item.Product!.ProductName</div>
                                     <div class="cart-product-id">Продукт №@item.ProductId</div>
                                 </td>
                                 <td class="text-nowrap">@item.Product.Price.ToString("C")</td>
                                 <td>
-                                    <form asp-action="UpdateQuantity" method="post" class="d-flex flex-wrap align-items-center gap-2">
+                                    <form asp-action="UpdateQuantity" method="post" class="cart-update-form d-flex flex-wrap align-items-center gap-2">
                                         <input type="hidden" name="productId" value="@item.ProductId" />
                                         <input type="number" name="quantity" value="@item.Quantity" min="1" max="100" class="form-control form-control-sm cart-quantity" aria-label="Количество за @item.Product.ProductName" />
                                         <button type="submit" class="btn btn-sm btn-outline-primary">Обнови</button>
                                     </form>
                                 </td>
-                                <td class="text-end text-nowrap fw-semibold">@((item.Product.Price * item.Quantity).ToString("C"))</td>
+                                <td class="text-end text-nowrap fw-semibold cart-line-total">@((item.Product.Price * item.Quantity).ToString("C"))</td>
                                 <td class="text-end">
-                                    <form asp-action="Remove" method="post">
+                                    <form asp-action="Remove" method="post" class="cart-remove-form">
                                         <input type="hidden" name="productId" value="@item.ProductId" />
                                         <button type="submit" class="btn btn-sm btn-outline-danger">Премахни</button>
                                     </form>
@@ -151,9 +152,113 @@
                 <span class="text-secondary">Сумата не включва доставка.</span>
                 <div class="text-sm-end">
                     <div class="small text-secondary">Крайна сума</div>
-                    <strong class="fs-4">@cartTotal.ToString("C")</strong>
+                    <strong id="cartTotal" class="fs-4">@cartTotal.ToString("C")</strong>
                 </div>
+            </div>
+            <div class="border-top p-3 p-md-4 text-end">
+                <a asp-action="Checkout" class="btn btn-primary btn-lg rounded-pill px-4">
+                    Към плащане <span aria-hidden="true">&rarr;</span>
+                </a>
             </div>
         </div>
     }
+    </div>
+
+    <template id="emptyCartTemplate">
+        <div class="cart-empty text-center px-3 py-5">
+            <span class="cart-empty-icon" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="9" cy="21" r="1"></circle>
+                    <circle cx="20" cy="21" r="1"></circle>
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                </svg>
+            </span>
+            <h2 class="h4 fw-bold">Количката е празна</h2>
+            <p class="text-secondary mb-0">Добави продукти и те ще се появят тук.</p>
+        </div>
+    </template>
+
+    <div id="cartActionStatus" class="alert alert-danger d-none mt-3" role="alert"></div>
 </section>
+
+@section Scripts {
+    <script>
+        (() => {
+            const cartContent = document.getElementById("cartContent");
+            const statusMessage = document.getElementById("cartActionStatus");
+            const emptyCartTemplate = document.getElementById("emptyCartTemplate");
+
+            if (!cartContent || !statusMessage || !(emptyCartTemplate instanceof HTMLTemplateElement)) {
+                return;
+            }
+
+            const handleCartAction = async (event) => {
+                if (!(event.target instanceof HTMLFormElement)) {
+                    return;
+                }
+
+                const form = event.target;
+                const isUpdate = form.classList.contains("cart-update-form");
+                const isRemove = form.classList.contains("cart-remove-form");
+                if (!isUpdate && !isRemove) {
+                    return;
+                }
+
+                event.preventDefault();
+                statusMessage.classList.add("d-none");
+                const submitButton = form.querySelector("button[type='submit']");
+                if (submitButton) {
+                    submitButton.disabled = true;
+                }
+
+                try {
+                    const response = await fetch(form.action, {
+                        method: "POST",
+                        body: new FormData(form),
+                        headers: { "X-Requested-With": "XMLHttpRequest" }
+                    });
+                    const result = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(result.message || "Промяната не беше запазена.");
+                    }
+
+                    const cartTotal = document.getElementById("cartTotal");
+                    const formData = new FormData(form);
+                    const productIdValue = formData.get("productId");
+                    const productId = typeof productIdValue === "string" ? productIdValue : "";
+                    const row = Array.from(cartContent.querySelectorAll("[data-cart-row]"))
+                        .find(item => item instanceof HTMLElement && item.dataset.productId === productId);
+
+                    if (isUpdate && row) {
+                        const lineTotal = row.querySelector(".cart-line-total");
+                        if (lineTotal) {
+                            lineTotal.textContent = result.lineTotal;
+                        }
+                    } else if (isRemove && row) {
+                        row.remove();
+                        if (result.itemCount === 0) {
+                            cartContent.innerHTML = emptyCartTemplate.innerHTML;
+                        }
+                    }
+
+                    if (cartTotal) {
+                        cartTotal.textContent = result.cartTotal;
+                    }
+                } catch (error) {
+                    statusMessage.textContent = error instanceof Error
+                        ? error.message
+                        : "Възникна грешка при промяната на количката.";
+                    statusMessage.classList.remove("d-none");
+                    console.error(error);
+                } finally {
+                    if (submitButton) {
+                        submitButton.disabled = false;
+                    }
+                }
+            };
+
+            cartContent.addEventListener("submit", handleCartAction);
+        })();
+    </script>
+}

@@ -107,8 +107,19 @@
         /// </summary>
         public static class CartItemController
         {
+            // Describes AJAX request type.
+            public const string AJAX = "XMLHttpRequest";
+
             public const string UnableToMapCartItemServiceModelsToCartItemViewModels
                 = "Unable to map CartItemServiceModels to CartItemViewModels!";
+
+            public const string InvalidProductID = "The ID of the product should not be negative or zero!";
+            public const string InvalidQuantity = "The qunatity of the product should be between 1 and 100!";
+            public const string ProductNotFoundInCart = "The product with the specified ID was not found in the shopping cart!";
+            public const string InvalidPayment = "Choose valid payment method, Please!";
+            public const string PayWithCash = "Методът за плащане в кеш е избран.";
+            public const string PayWithBank = "Методът за плащане чрез банков превод е избран.";
+            public const string PayWithSomeTypeOfCard = "Методът за плащане с карта е избран.";
         }
     }
 }

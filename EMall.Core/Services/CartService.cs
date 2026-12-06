@@ -70,7 +70,7 @@ namespace EMall.Core.Services
                 throw new ServiceException(InvalidProductId);
             }
 
-            if (quantity <= 0)
+            if (quantity is < 1 or > 100)
             {
                 throw new ServiceException(InvalidQuantity);
             }
@@ -116,6 +116,11 @@ namespace EMall.Core.Services
             if (productId <= 0)
             {
                 throw new ServiceException(InvalidProductId);
+            }
+
+            if (quantity is < 1 or > 100)
+            {
+                throw new ServiceException(InvalidQuantity);
             }
 
             await this._cartRepository.UpdateQuantityAsync(ownerId, productId, quantity);

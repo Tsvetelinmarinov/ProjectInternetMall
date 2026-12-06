@@ -45,7 +45,6 @@ namespace EMall.Data.Repositories
         {
             var cartItem = await this._db
                 .CartItems
-                .AsNoTracking()
                 .FirstOrDefaultAsync((item) => item.OwnerId == ownerId && item.ProductId == productId);
 
             if (cartItem is null)
@@ -61,7 +60,7 @@ namespace EMall.Data.Repositories
             }
             else
             {
-                cartItem.Quantity = quantity;
+                cartItem.Quantity += quantity;
                 cartItem.UpdatedAt = DateTime.Now;
             }
 
@@ -78,7 +77,7 @@ namespace EMall.Data.Repositories
         {
             var cartItem = await this._db
                 .CartItems
-                .FindAsync([ownerId, productId])
+                .FirstOrDefaultAsync(item => item.OwnerId == ownerId && item.ProductId == productId)
                 ?? throw new DbException(NoSuchItem);
 
             _ = this._db.Remove(cartItem);
@@ -96,15 +95,11 @@ namespace EMall.Data.Repositories
         {
             var cartItem = await this._db
                 .CartItems
-                .FindAsync([ownerId, productId])
+                .FirstOrDefaultAsync(item => item.OwnerId == ownerId && item.ProductId == productId)
                 ?? throw new DbException(NoSuchItem);
 
-            if (quantity < 0) //=> so we are removing items from the cart..
-            {
-                _ = this._db.CartItems.Remove(cartItem);
-            }
-
             cartItem.Quantity = quantity;
+            cartItem.UpdatedAt = DateTime.Now;
             _ = await this._db.SaveChangesAsync();
         }
 
