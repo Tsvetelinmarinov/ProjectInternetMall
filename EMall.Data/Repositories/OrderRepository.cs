@@ -91,7 +91,7 @@ namespace EMall.Data.Repositories
                 AddressForShipping = addressForShipping,
                 PaymentMethod = paymentMethod,
                 CreatedOn = DateTime.UtcNow,
-                Status = "Pending",
+                Status = "Processing",
                 TotalPrice = cartItems.Sum(cartItem =>
                     Convert.ToDecimal(cartItem.Product!.Price) * cartItem.Quantity),
                 OrderProducts = [.. cartItems.Select(cartItem => new OrderProduct
