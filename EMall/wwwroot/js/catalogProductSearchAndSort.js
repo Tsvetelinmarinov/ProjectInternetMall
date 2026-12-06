@@ -6,7 +6,6 @@
     const errorMessage = document.getElementById("productRequestError");
     const searchForm = document.getElementById("productSearchForm");
     const clearButton = document.getElementById("clearProductSearch");
-    const displayedCount = document.getElementById("productDisplayedCount");
     const totalCount = document.getElementById("productTotalCount");
     const currentPage = document.getElementById("productCurrentPage");
     const totalPages = document.getElementById("productTotalPages");
@@ -20,11 +19,10 @@
         !errorMessage ||
         !(searchForm instanceof HTMLFormElement) ||
         !(clearButton instanceof HTMLButtonElement) ||
-        !displayedCount ||
         !totalCount ||
         !currentPage ||
         !totalPages
-    ){
+    ) {
         return;
     }
 
@@ -61,7 +59,6 @@
             }
 
             results.innerHTML = updatedResults.innerHTML;
-            displayedCount.textContent = updatedResults.dataset.visibleItems || "0";
             totalCount.textContent = updatedResults.dataset.totalItems || "0";
             currentPage.textContent = updatedResults.dataset.currentPage || "1";
             totalPages.textContent = updatedResults.dataset.totalPages || "1";

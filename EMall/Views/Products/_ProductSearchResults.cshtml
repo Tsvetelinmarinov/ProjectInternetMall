@@ -16,15 +16,7 @@
     }) ?? "#";
 }
 
-<div id="productSearchResultsContent" data-visible-items="@Model.Products.Count()" data-total-items="@Model.TotalItems" data-current-page="@Model.CurrentPage" data-total-pages="@Model.TotalPages">
-<div class="catalog-results-summary" role="status">
-    <span><strong>@Model.TotalItems</strong> @(Model.TotalItems == 1 ? "продукт" : "продукта")</span>
-    @if (Model.TotalPages > 1)
-    {
-        <span>Страница @Model.CurrentPage от @Model.TotalPages</span>
-    }
-</div>
-
+<div id="productSearchResultsContent" data-total-items="@Model.TotalItems" data-current-page="@Model.CurrentPage" data-total-pages="@Model.TotalPages">
 @if (!Model.Products.Any())
 {
     <div class="catalog-empty-state">
@@ -58,11 +50,6 @@ else
                                 <img src="@secondaryImage" alt="" loading="lazy" class="product-img secondary-img" />
                             }
                         </a>
-                        <div class="image-overlay-actions">
-                            <a asp-controller="Products" asp-action="Details" asp-route-id="@product.ProductId" class="btn btn-light btn-sm rounded-pill shadow-sm fw-semibold px-3 quick-view-btn">
-                                <i class="bi bi-eye me-1" aria-hidden="true"></i>Преглед
-                            </a>
-                        </div>
                     </div>
 
                     <div class="product-body p-3 p-xl-4 d-flex flex-column flex-grow-1">
@@ -79,12 +66,12 @@ else
                             <span class="text-success small fw-medium"><i class="bi bi-check-circle-fill me-1" aria-hidden="true"></i>В наличност</span>
                         </div>
 
-                        <div class="product-actions d-flex gap-2">
-                            <a asp-controller="Products" asp-action="Details" asp-route-id="@product.ProductId" class="btn btn-outline-secondary btn-view flex-shrink-0" title="Детайлен преглед">
-                                <i class="bi bi-eye" aria-hidden="true"></i><span class="d-none d-xxl-inline ms-1">Преглед</span>
+                        <div class="product-actions">
+                            <a asp-controller="Products" asp-action="Details" asp-route-id="@product.ProductId" class="btn btn-view" title="Преглед на продукта">
+                                <i class="bi bi-eye" aria-hidden="true"></i><span>Преглед</span>
                             </a>
-                            <button type="button" class="btn btn-primary btn-add-cart flex-grow-1 fw-semibold" data-product-id="@product.ProductId" data-product-name="@product.ProductName" onclick="addToCart(this)">
-                                <i class="bi bi-cart-plus me-1 btn-icon" aria-hidden="true"></i><span class="btn-text">В количката</span>
+                            <button type="button" class="btn btn-add-cart fw-semibold" data-product-id="@product.ProductId" data-product-name="@product.ProductName" aria-label="Добави @product.ProductName в количката" onclick="addToCart(this)">
+                                <i class="bi bi-cart-plus btn-icon" aria-hidden="true"></i><span class="btn-text">Добави</span>
                             </button>
                         </div>
                     </div>

@@ -5,7 +5,8 @@
     var sortDirectory = ViewBag.SortDirectory as string ?? "asc";
 }
 
-<link rel="stylesheet" href="~/css/catalogProductsPageDesign.css"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+<link rel="stylesheet" href="~/css/catalogProductsPageDesign.css" asp-append-version="true" />
 
 <section class="emall-catalog-section py-5">
     <div class="container">
@@ -21,19 +22,35 @@
             </a>
         </div>
 
-        <div class="catalog-page-heading d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 pb-3 border-bottom catalog-header">
-            <div>
-                <span class="badge rounded-pill bg-primary-subtle text-primary fw-semibold px-3 py-2 mb-2">TechMall Колекция</span>
-                <h1 class="display-6 fw-bold text-dark mb-1">Продукти</h1>
-                <p class="text-muted mb-0">Показани <strong id="productDisplayedCount">@Model.Products.Count()</strong> от общо <strong id="productTotalCount">@Model.TotalItems</strong> продукта</p>
+        <header class="catalog-page-heading mb-4">
+            <div class="catalog-heading-copy">
+                <span class="catalog-eyebrow"><i class="bi bi-stars" aria-hidden="true"></i> TechMall колекция</span>
+                <h1>Открий своя следващ продукт</h1>
+                <p>Разгледай предложенията и намери точно това, което търсиш.</p>
             </div>
-            <div class="catalog-page-indicator mt-3 mt-md-0 text-muted small">
-                Страница <strong id="productCurrentPage">@Model.CurrentPage</strong> от <strong id="productTotalPages">@Model.TotalPages</strong>
+            <div class="catalog-heading-stats">
+                <div class="catalog-count-card">
+                    <span class="catalog-count-icon" aria-hidden="true"><i class="bi bi-grid-3x3-gap"></i></span>
+                    <span><strong id="productTotalCount">@Model.TotalItems</strong><small>продукта</small></span>
+                </div>
+                <div class="catalog-page-indicator">
+                    <span>Страница</span>
+                    <strong id="productCurrentPage">@Model.CurrentPage</strong>
+                    <span>от</span>
+                    <strong id="productTotalPages">@Model.TotalPages</strong>
+                </div>
             </div>
-        </div>
+        </header>
 
         <div class="catalog-search-panel mb-4">
             <form id="productSearchForm" role="search" aria-label="Търсене и сортиране на продукти">
+                <div class="catalog-search-intro">
+                    <div>
+                        <h2><i class="bi bi-sliders2" aria-hidden="true"></i> Търсене и подреждане</h2>
+                        <p>Филтрирай каталога според това, което ти трябва.</p>
+                    </div>
+                    <span class="catalog-live-indicator"><span aria-hidden="true"></span> Обновява се веднага</span>
+                </div>
                 <div class="row g-3 align-items-end">
                     <div class="col-12 col-lg-6">
                         <label for="productSearchBox" class="form-label">Намери продукт</label>
@@ -119,15 +136,6 @@
                                     }
                                 </a>
 
-                                <!-- Бърз бутон за преглед върху снимката при hover -->
-                                <div class="image-overlay-actions">
-                                    <a asp-controller="Products"
-                                       asp-action="Details"
-                                       asp-route-id="@product.ProductId"
-                                       class="btn btn-light btn-sm rounded-pill shadow-sm fw-semibold px-3 quick-view-btn">
-                                        <i class="bi bi-eye me-1"></i> Преглед
-                                    </a>
-                                </div>
                             </div>
 
                             <!-- Информация за продукта -->
@@ -158,24 +166,24 @@
                                     </span>
                                 </div>
 
-                                <!-- Бутони за действие: Преглед + Добавяне в количка -->
-                                <div class="product-actions d-flex gap-2">
+                                <div class="product-actions">
                                     <a asp-controller="Products"
                                        asp-action="Details"
                                        asp-route-id="@product.ProductId"
-                                       class="btn btn-outline-secondary btn-view flex-shrink-0"
-                                       title="Детайлен преглед">
-                                        <i class="bi bi-eye"></i>
-                                        <span class="d-none d-xxl-inline ms-1">Преглед</span>
+                                       class="btn btn-view"
+                                       title="Преглед на продукта">
+                                        <i class="bi bi-eye" aria-hidden="true"></i>
+                                        <span>Преглед</span>
                                     </a>
 
                                     <button type="button"
-                                            class="btn btn-primary btn-add-cart flex-grow-1 fw-semibold"
+                                            class="btn btn-add-cart fw-semibold"
                                             data-product-id="@product.ProductId"
                                             data-product-name="@product.ProductName"
+                                            aria-label="Добави @product.ProductName в количката"
                                             onclick="addToCart(this)">
-                                        <i class="bi bi-cart-plus me-1 btn-icon"></i>
-                                        <span class="btn-text">В количката</span>
+                                        <i class="bi bi-cart-plus btn-icon" aria-hidden="true"></i>
+                                        <span class="btn-text">Добави</span>
                                     </button>
                                 </div>
                             </div>
@@ -302,7 +310,7 @@
 
             button.disabled = true;
             const originalText = text.textContent;
-            icon.className = 'spinner-border spinner-border-sm me-1 btn-icon';
+            icon.className = 'spinner-border spinner-border-sm btn-icon';
             text.textContent = 'Добавяне...';
 
             try {
@@ -317,7 +325,7 @@
                 if (response.ok) {
                     // Анимация на бутона при успех
                     button.classList.add('added-state');
-                    icon.className = 'bi bi-check-lg me-1 btn-icon';
+                    icon.className = 'bi bi-check-lg btn-icon';
                     text.textContent = 'Добавено';
 
                     // Показване на Toast съобщение
@@ -329,7 +337,7 @@
                     // Връщане на бутона в нормално състояние след 1.6 сек.
                     setTimeout(() => {
                         button.classList.remove('added-state');
-                        icon.className = 'bi bi-cart-plus me-1 btn-icon';
+                        icon.className = 'bi bi-cart-plus btn-icon';
                         text.textContent = originalText;
                         button.disabled = false;
                     }, 1600);
@@ -337,10 +345,10 @@
                     throw new Error('Грешка при добавяне');
                 }
             } catch (error) {
-                icon.className = 'bi bi-exclamation-triangle me-1 btn-icon';
+                icon.className = 'bi bi-exclamation-triangle btn-icon';
                 text.textContent = 'Грешка';
                 setTimeout(() => {
-                    icon.className = 'bi bi-cart-plus me-1 btn-icon';
+                    icon.className = 'bi bi-cart-plus btn-icon';
                     text.textContent = originalText;
                     button.disabled = false;
                 }, 1800);
