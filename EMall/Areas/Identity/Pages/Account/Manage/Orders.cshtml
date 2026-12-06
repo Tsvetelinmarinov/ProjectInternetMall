@@ -163,12 +163,13 @@ else
                         <span class="order-status @StatusClass(order.Status)">@StatusLabel(order.Status)</span>
                     </div>
                 </article>
-                <button class="btn btn-outline-success"
+                <a class="btn btn-outline-success"
+                        asp-area=""
                         asp-controller="Orders"
                         asp-action="OrderDetails"
                         asp-route-id="@order.OrderId">
                         Преглед
-                </button>
+                </a>
             }
         </div>
     </section>
