@@ -1,0 +1,175 @@
+@page
+@model OrdersModel
+@{
+    ViewData["Title"] = "Моите поръчки";
+    ViewData["ActivePage"] = ManageNavPages.Orders;
+
+    string StatusLabel(string? status) => status?.ToLowerInvariant() switch
+    {
+        "pending" => "Нова",
+        "processing" => "Обработва се",
+        "shipped" => "Изпратена",
+        "delivered" => "Доставена",
+        "cancelled" => "Отказана",
+        _ => status ?? "Неизвестен статус"
+    };
+
+    string StatusClass(string? status) => status?.ToLowerInvariant() switch
+    {
+        "pending" => "order-status--pending",
+        "processing" => "order-status--processing",
+        "shipped" => "order-status--shipped",
+        "delivered" => "order-status--delivered",
+        "cancelled" => "order-status--cancelled",
+        _ => "order-status--unknown"
+    };
+}
+
+<style>
+    .customer-orders {
+        width: 100%;
+    }
+
+    .customer-orders-list {
+        display: grid;
+        gap: .75rem;
+    }
+
+    .customer-order {
+        display: grid;
+        grid-template-columns: minmax(7rem, 1fr) minmax(8rem, 1.1fr) minmax(8rem, 1fr) auto;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem 1.1rem;
+        border: 1px solid #e3eaec;
+        border-radius: .9rem;
+        background: #fff;
+        transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+    }
+
+    .customer-order:hover {
+        transform: translateY(-1px);
+        border-color: #b7cbd0;
+        box-shadow: 0 .5rem 1.25rem -.9rem rgba(14, 59, 67, .45);
+    }
+
+    .customer-order-label {
+        display: block;
+        margin-bottom: .2rem;
+        color: #748287;
+        font-size: .72rem;
+    }
+
+    .customer-order-value {
+        color: #17262b;
+        font-size: .9rem;
+        font-weight: 700;
+    }
+
+    .customer-order-total {
+        white-space: nowrap;
+    }
+
+    .order-status {
+        display: inline-flex;
+        align-items: center;
+        padding: .38rem .68rem;
+        border-radius: 999px;
+        font-size: .75rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .order-status--pending { color: #8a5a00; background: #fff5d8; }
+    .order-status--processing { color: #1558a6; background: #eaf3ff; }
+    .order-status--shipped { color: #5942a6; background: #f0edff; }
+    .order-status--delivered { color: #176b3a; background: #e8f7ed; }
+    .order-status--cancelled { color: #a13224; background: #fff0ed; }
+    .order-status--unknown { color: #536368; background: #eef2f3; }
+
+    .customer-orders-empty {
+        padding: 2rem 1.25rem;
+        border: 1px dashed #cbd6d9;
+        border-radius: .9rem;
+        background: #f8fafb;
+        text-align: center;
+    }
+
+    .customer-orders-empty i {
+        display: block;
+        margin-bottom: .65rem;
+        color: #17606c;
+        font-size: 1.75rem;
+    }
+
+    .customer-orders-empty p {
+        margin: 0;
+        color: #5e6f74;
+    }
+
+    @@media (max-width: 575.98px) {
+        .customer-order {
+            grid-template-columns: 1fr 1fr;
+            gap: .8rem;
+            padding: .9rem;
+        }
+
+        .customer-order-status {
+            justify-self: start;
+        }
+    }
+
+    @@media (prefers-reduced-motion: reduce) {
+        .customer-order {
+            transition: none;
+        }
+    }
+</style>
+
+<h1 class="auth-title">@ViewData["Title"]</h1>
+<p class="auth-lead">Прегледай поръчките, направени от твоя профил.</p>
+
+@if (!Model.HasEmail)
+{
+    <div class="alert alert-warning" role="status">Към профила няма свързан имейл адрес, затова поръчките не могат да бъдат намерени.</div>
+}
+else if (Model.Orders.Count == 0)
+{
+    <div class="customer-orders-empty">
+        <i class="bi bi-bag" aria-hidden="true"></i>
+        <p>Все още нямаш поръчки.</p>
+    </div>
+}
+else
+{
+    <section class="customer-orders" aria-label="Списък с поръчки">
+        <div class="customer-orders-list">
+            @foreach (var order in Model.Orders)
+            {
+                <article class="customer-order">
+                    <div>
+                        <span class="customer-order-label">Поръчка</span>
+                        <span class="customer-order-value">#@order.OrderId</span>
+                    </div>
+                    <div>
+                        <span class="customer-order-label">Дата</span>
+                        <time class="customer-order-value" datetime="@order.CreatedOn.ToString("O")">@order.CreatedOn.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</time>
+                    </div>
+                    <div>
+                        <span class="customer-order-label">Общо</span>
+                        <span class="customer-order-value customer-order-total">@order.TotalPrice.ToString("N2") лв.</span>
+                    </div>
+                    <div class="customer-order-status">
+                        <span class="order-status @StatusClass(order.Status)">@StatusLabel(order.Status)</span>
+                    </div>
+                </article>
+                <button class="btn btn-outline-success"
+                        asp-controller="Orders"
+                        asp-action="OrderDetails"
+                        asp-route-id="@order.OrderId">
+                        Преглед
+                </button>
+            }
+        </div>
+    </section>
+}
