@@ -144,6 +144,33 @@ namespace EMall.Core.Services
         }
 
         /// <summary>
+        /// Creates an order from the contents of a customer's cart.
+        /// </summary>
+        /// <param name="cartOwnerId">The identifier of the customer who owns the cart.</param>
+        /// <param name="customerName">The name of the customer.</param>
+        /// <param name="customerEmail">The email address of the customer.</param>
+        /// <param name="addressForShipping">The address where the order will be shipped.</param>
+        /// <param name="paymentMethod">The payment method used for the order.</param>
+        /// <returns>A task that represents the asynchronous operation. The task result contains the created order identifier, or
+        /// <see langword="null" /> when no order is created.</returns>
+        public Task<int?> CreateFromCart(
+            string cartOwnerId,
+            string customerName,
+            string customerEmail,
+            string addressForShipping,
+            string paymentMethod
+        )
+        {
+            return repository.CreateFromCartAsync(
+                cartOwnerId,
+                customerName,
+                customerEmail,
+                addressForShipping,
+                paymentMethod
+            );
+        }
+
+        /// <summary>
         ///  Updates existing Order entity.
         /// </summary>
         /// <param name="inputServiceModel">

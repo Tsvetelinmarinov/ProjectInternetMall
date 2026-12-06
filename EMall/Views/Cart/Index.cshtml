@@ -2,7 +2,7 @@
 
 @{
     ViewData["Title"] = "Количка";
-    var cartTotal = Model.Sum(item => item.Product!.Price * item.Quantity);
+    var cartTotal = Model.Sum(item => (item.Product?.Price ?? 0) * item.Quantity);
 }
 
 <style>
@@ -91,6 +91,11 @@
         </div>
     </header>
 
+    @if (TempData["CheckoutError"] is string checkoutError)
+    {
+        <div class="alert alert-warning" role="alert">@checkoutError</div>
+    }
+
     <div id="cartContent">
     @if (!Model.Any())
     {
@@ -125,18 +130,18 @@
                         {
                             <tr data-cart-row data-product-id="@item.ProductId">
                                 <td>
-                                    <div class="cart-product-name">@item.Product!.ProductName</div>
+                                    <div class="cart-product-name">@(item.Product?.ProductName ?? $"Недостъпен продукт № {item.ProductId}")</div>
                                     <div class="cart-product-id">Продукт №@item.ProductId</div>
                                 </td>
-                                <td class="text-nowrap">@item.Product.Price.ToString("C")</td>
+                                <td class="text-nowrap">@((item.Product?.Price ?? 0).ToString("C"))</td>
                                 <td>
                                     <form asp-action="UpdateQuantity" method="post" class="cart-update-form d-flex flex-wrap align-items-center gap-2">
                                         <input type="hidden" name="productId" value="@item.ProductId" />
-                                        <input type="number" name="quantity" value="@item.Quantity" min="1" max="100" class="form-control form-control-sm cart-quantity" aria-label="Количество за @item.Product.ProductName" />
+                                        <input type="number" name="quantity" value="@item.Quantity" min="1" max="100" class="form-control form-control-sm cart-quantity" aria-label="Количество за @(item.Product?.ProductName ?? $"продукт № {item.ProductId}")" />
                                         <button type="submit" class="btn btn-sm btn-outline-primary">Обнови</button>
                                     </form>
                                 </td>
-                                <td class="text-end text-nowrap fw-semibold cart-line-total">@((item.Product.Price * item.Quantity).ToString("C"))</td>
+                                <td class="text-end text-nowrap fw-semibold cart-line-total">@(((item.Product?.Price ?? 0) * item.Quantity).ToString("C"))</td>
                                 <td class="text-end">
                                     <form asp-action="Remove" method="post" class="cart-remove-form">
                                         <input type="hidden" name="productId" value="@item.ProductId" />

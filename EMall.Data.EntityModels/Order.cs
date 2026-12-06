@@ -37,6 +37,10 @@ namespace EMall.Data.EntityModels
         [Required]
         public string AddressForShipping { get; set; } = null!;
 
+        [Required]
+        [StringLength(32)]
+        public string PaymentMethod { get; set; } = "unknown";
+
         [InverseProperty("Order")]
         public virtual ICollection<OrderProduct>? OrderProducts { get; set; }
     }

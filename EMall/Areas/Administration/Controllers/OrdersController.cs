@@ -48,6 +48,7 @@ namespace EMall.Areas.Administration.Controllers
                     AddressForShipping = orderServiceModel.AddressForShipping,
                     TotalPrice = orderServiceModel.TotalPrice,
                     CreatedOn = orderServiceModel.CreatedOn,
+                    PaymentMethod = orderServiceModel.PaymentMethod,
                     Status = Enum.Parse<OrderStatus>(orderServiceModel.Status),
                 }).ToList();
 
@@ -68,6 +69,7 @@ namespace EMall.Areas.Administration.Controllers
                 Status = Enum.Parse<OrderStatus>(orderServiceModel.Status),
                 CreatedOn = orderServiceModel.CreatedOn,
                 TotalPrice = orderServiceModel.TotalPrice,
+                PaymentMethod = orderServiceModel.PaymentMethod,
                 Products = MapProducts(orderServiceModel.Products)
             };
 
@@ -88,6 +90,7 @@ namespace EMall.Areas.Administration.Controllers
                 Status = Enum.Parse<OrderStatus>(orderServiceModel.Status),
                 CreatedOn = orderServiceModel.CreatedOn,
                 TotalPrice = orderServiceModel.TotalPrice,
+                PaymentMethod = orderServiceModel.PaymentMethod,
                 Products = MapProducts(orderServiceModel.Products)
             };
 
@@ -109,12 +112,14 @@ namespace EMall.Areas.Administration.Controllers
                 CreatedOn = orderModel.CreatedOn,
                 CustomerEmail = orderModel.CustomerEmail,
                 CustomerName = orderModel.CustomerName,
+                PaymentMethod = persistedOrder.PaymentMethod,
                 Products = [.. orderModel
                     .Products!
                     .Select((productViewModel) => new OrderProductServiceModel()
                     {
                         ProductId = productViewModel.ProductId,
                         OrderId = productViewModel.OrderId,
+                        Quantity = productViewModel.Quantity,
                         Product = new()
                         {
                             ProductName = productViewModel.Product!.ProductName,
@@ -168,6 +173,7 @@ namespace EMall.Areas.Administration.Controllers
             {
                 OrderId = orderProduct.OrderId,
                 ProductId = orderProduct.ProductId,
+                Quantity = orderProduct.Quantity,
                 Product = orderProduct.Product is null
                     ? null
                     : new ProductViewModel

@@ -10,6 +10,9 @@ namespace EMall.Data.Configurations
         {
             builder.HasKey("OrderId", "ProductId");
 
+            builder.Property(orderProduct => orderProduct.Quantity)
+                   .HasDefaultValue(1);
+
             builder.HasOne((op) => op.Order)
                    .WithMany((order) => order.OrderProducts)
                    .HasForeignKey((op) => op.OrderId)

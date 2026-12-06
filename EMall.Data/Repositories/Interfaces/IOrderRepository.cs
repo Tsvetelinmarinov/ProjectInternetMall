@@ -19,6 +19,14 @@ namespace EMall.Data.Repositories.Interfaces
         /// </returns>
         Task<Order> FindOrderWithProductsByIdAsync(int id);
 
+        Task<int?> CreateFromCartAsync(
+            string cartOwnerId,
+            string customerName,
+            string customerEmail,
+            string addressForShipping,
+            string paymentMethod
+        );
+
         /// <summary>
         ///  Updates existing order in database.
         /// </summary>

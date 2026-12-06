@@ -34,6 +34,8 @@ namespace EMall.Areas.Administration.ViewModels.Order
 
         public DateTime CreatedOn { get; set; }
 
+        public string PaymentMethod { get; set; } = "unknown";
+
         [Required(ErrorMessage = PriceIsRequired)]
         [Range(
             PriceMin,

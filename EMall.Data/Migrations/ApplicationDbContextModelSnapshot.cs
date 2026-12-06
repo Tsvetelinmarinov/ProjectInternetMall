@@ -227,6 +227,13 @@ namespace EMall.Data.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("PaymentMethod")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)")
+                        .HasDefaultValue("unknown");
+
                     b.Property<string>("Status")
                         .HasColumnType("nvarchar(max)");
 
@@ -245,6 +252,7 @@ namespace EMall.Data.Migrations
                             CreatedOn = new DateTime(2026, 11, 12, 19, 51, 0, 0, DateTimeKind.Unspecified),
                             CustomerEmail = "angel.snopf@example.com",
                             CustomerName = "Angel Snopf",
+                            PaymentMethod = "unknown",
                             Status = "Cancelled",
                             TotalPrice = 6299.96m
                         },
@@ -255,6 +263,7 @@ namespace EMall.Data.Migrations
                             CreatedOn = new DateTime(2026, 11, 12, 19, 51, 0, 0, DateTimeKind.Unspecified),
                             CustomerEmail = "tsvetelin.marinov@example.com",
                             CustomerName = "Tsvetelin Marinov",
+                            PaymentMethod = "unknown",
                             Status = "Processing",
                             TotalPrice = 1269.96m
                         },
@@ -265,6 +274,7 @@ namespace EMall.Data.Migrations
                             CreatedOn = new DateTime(2026, 11, 12, 19, 51, 0, 0, DateTimeKind.Unspecified),
                             CustomerEmail = "martina.pavlova@example.com",
                             CustomerName = "Martina Pavlova",
+                            PaymentMethod = "unknown",
                             Status = "Shipped",
                             TotalPrice = 199.96m
                         });
@@ -277,6 +287,11 @@ namespace EMall.Data.Migrations
 
                     b.Property<int>("ProductId")
                         .HasColumnType("int");
+
+                    b.Property<int>("Quantity")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(1);
 
                     b.HasKey("OrderId", "ProductId");
 

@@ -12,16 +12,18 @@ namespace EMall.Controllers
     /// </summary>
     public class CartController(
         ICartService cartService,
+        IOrderService orderService,
         ICartOwnerMetadata cartOwnerMetadata, 
         IMapper autoMapper
     ) : CoreController
     {
         #region PrivateFields
 
-        
-
         // Service for the cart.
         private readonly ICartService _cartService = cartService;
+
+        // Service for the orders.
+        private readonly IOrderService _orderService = orderService;
 
         // Provides cart onwer(guest or user) ID.
         private readonly ICartOwnerMetadata _cartOwnerMetadata = cartOwnerMetadata;
@@ -139,14 +141,14 @@ namespace EMall.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            return View(cartItems);
+            return View(new CheckoutViewModel { CartItems = cartItems });
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> SelectPaymentMethod([FromForm] string? paymentMethod)
+        public async Task<IActionResult> SelectPaymentMethod([FromForm] CheckoutViewModel model)
         {
-            var method = paymentMethod?.Trim().ToLowerInvariant();
+            var method = model.PaymentMethod?.Trim().ToLowerInvariant();
 
             var paymentLabel = method switch
             {
@@ -159,27 +161,62 @@ namespace EMall.Controllers
 
             if (paymentLabel is null)
             {
-                return BadRequest(new { message = InvalidPayment });
+                ModelState.AddModelError(nameof(model.PaymentMethod), InvalidPayment);
             }
 
             var ownerId = await this._cartOwnerMetadata.GetOwnerId();
-            var cartItems = await this.GetCartItemsAsync(ownerId);
 
-            if (cartItems.Count == 0)
+            if (ModelState.IsValid is false)
             {
+                model.CartItems = await this.GetCartItemsAsync(ownerId);
+
+                if (model.CartItems.Count == 0)
+                {
+                    return RedirectToAction(nameof(Index));
+                }
+
+                return View("Checkout", model);
+            }
+
+            var orderId = await this._orderService.CreateFromCart(
+                ownerId,
+                model.CustomerName.Trim(),
+                model.CustomerEmail.Trim(),
+                model.AddressForShipping.Trim(),
+                method!
+            );
+
+            if (orderId is null)
+            {
+                this.TempData["CheckoutError"] 
+                    = "Поръчката не е създадена. Количката е празна или съдържа недостъпен продукт.";
+
                 return RedirectToAction(nameof(Index));
             }
 
-            ViewBag.SelectedPaymentMethodCode = method;
-            ViewBag.SelectedPaymentMethod = paymentLabel;
-            ViewBag.PaymentNotice = method switch
+            this.TempData["OrderConfirmationMessage"] = method switch
             {
-                "cash" => PayWithCash,
-                "bank-transfer" => PayWithBank,
-                _ => PayWithSomeTypeOfCard
+                "cash" => "Поръчката е записана със статус „чакаща“. Плащането е при доставка.",
+                "bank-transfer" => "Поръчката е записана със статус „чакаща“. Банковият превод още не е потвърден.",
+                _ => "Поръчката е записана със статус „чакаща“. Онлайн плащането не е извършено."
             };
 
-            return View("Checkout", cartItems);
+            return RedirectToAction(nameof(OrderConfirmation), new { orderId });
+        }
+
+        [HttpGet]
+        public IActionResult OrderConfirmation([FromQuery] int orderId)
+        {
+            if (orderId <= 0)
+            {
+                return NotFound();
+            }
+
+            ViewBag.OrderId = orderId;
+            ViewBag.ConfirmationMessage = this.TempData["OrderConfirmationMessage"]
+                ?? "Поръчката е записана.";
+
+            return View();
         }
 
         #endregion

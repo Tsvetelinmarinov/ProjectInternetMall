@@ -1,9 +1,8 @@
-@model List<CartItemViewModel>
+@model CheckoutViewModel
 
 @{
-    ViewData["Title"] = "Избор на метод за плащане";
-    var cartTotal = Model.Sum(item => item.Product!.Price * item.Quantity);
-    var selectedMethod = ViewBag.SelectedPaymentMethodCode as string;
+    ViewData["Title"] = "Завършване на поръчката";
+    var cartTotal = Model.CartItems.Sum(item => (item.Product?.Price ?? 0) * item.Quantity);
 }
 
 <section class="py-4">
@@ -15,25 +14,40 @@
             </svg>
         </span>
         <div>
-            <h1 class="h2 fw-bold mb-1">Избор на плащане</h1>
-            <p class="text-secondary mb-0">Избери удобен за теб начин на плащане.</p>
+            <h1 class="h2 fw-bold mb-1">Завършване на поръчката</h1>
+            <p class="text-secondary mb-0">Попълни данните за доставка и избери начин на плащане.</p>
         </div>
     </div>
-
-    @if (ViewBag.PaymentNotice is string paymentNotice)
-    {
-        <div class="alert alert-info" role="status">
-            <strong>@ViewBag.SelectedPaymentMethod</strong><br />
-            @paymentNotice
-        </div>
-    }
 
     <div class="row g-4 align-items-start">
         <div class="col-12 col-lg-7">
             <form asp-action="SelectPaymentMethod" method="post" class="vstack gap-3">
+                <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+
+                <div class="card shadow-sm border-0 rounded-4">
+                    <div class="card-body p-4">
+                        <h2 class="h5 fw-bold mb-3">Данни за доставка</h2>
+                        <div class="mb-3">
+                            <label asp-for="CustomerName" class="form-label">Име на получателя</label>
+                            <input asp-for="CustomerName" class="form-control" autocomplete="name" />
+                            <span asp-validation-for="CustomerName" class="text-danger small"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="CustomerEmail" class="form-label">Имейл</label>
+                            <input asp-for="CustomerEmail" class="form-control" autocomplete="email" />
+                            <span asp-validation-for="CustomerEmail" class="text-danger small"></span>
+                        </div>
+                        <div>
+                            <label asp-for="AddressForShipping" class="form-label">Адрес за доставка</label>
+                            <textarea asp-for="AddressForShipping" class="form-control" rows="3" autocomplete="street-address"></textarea>
+                            <span asp-validation-for="AddressForShipping" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+
                 <label class="card shadow-sm border-0 rounded-4">
                     <span class="card-body d-flex gap-3 align-items-start">
-                        <input class="form-check-input mt-1" type="radio" name="paymentMethod" value="cash" checked="@(selectedMethod == "cash")" required />
+                        <input asp-for="PaymentMethod" class="form-check-input mt-1" type="radio" value="cash" />
                         <span>
                             <span class="d-block fw-bold">В брой при доставка</span>
                             <span class="small text-secondary">Плащане на куриера при получаване на поръчката.</span>
@@ -43,7 +57,7 @@
 
                 <label class="card shadow-sm border-0 rounded-4">
                     <span class="card-body d-flex gap-3 align-items-start">
-                        <input class="form-check-input mt-1" type="radio" name="paymentMethod" value="bank-transfer" checked="@(selectedMethod == "bank-transfer")" required />
+                        <input asp-for="PaymentMethod" class="form-check-input mt-1" type="radio" value="bank-transfer" />
                         <span>
                             <span class="d-block fw-bold">Банков превод</span>
                             <span class="small text-secondary">Плащане чрез директен банков превод.</span>
@@ -57,19 +71,20 @@
                         <p class="small text-secondary mb-3">Избери доставчик за онлайн плащане.</p>
                         <div class="d-flex flex-column flex-sm-row gap-3">
                             <label class="form-check border rounded-3 p-3 flex-fill">
-                                <input class="form-check-input me-2" type="radio" name="paymentMethod" value="epay" checked="@(selectedMethod == "epay")" required />
+                                <input asp-for="PaymentMethod" class="form-check-input me-2" type="radio" value="epay" />
                                 <span class="form-check-label fw-semibold">ePay</span>
                             </label>
                             <label class="form-check border rounded-3 p-3 flex-fill">
-                                <input class="form-check-input me-2" type="radio" name="paymentMethod" value="paypal" checked="@(selectedMethod == "paypal")" required />
+                                <input asp-for="PaymentMethod" class="form-check-input me-2" type="radio" value="paypal" />
                                 <span class="form-check-label fw-semibold">PayPal</span>
                             </label>
                         </div>
                     </div>
                 </div>
+                <span asp-validation-for="PaymentMethod" class="text-danger small"></span>
 
                 <div class="d-flex flex-wrap gap-2 pt-2">
-                    <button type="submit" class="btn btn-primary btn-lg rounded-pill px-4">Потвърди избора</button>
+                    <button type="submit" class="btn btn-primary btn-lg rounded-pill px-4">Потвърди поръчката</button>
                     <a asp-action="Index" class="btn btn-outline-secondary btn-lg rounded-pill px-4">Обратно към количката</a>
                 </div>
             </form>
@@ -80,13 +95,14 @@
                 <div class="card-body p-4">
                     <h2 class="h5 fw-bold mb-3">Обобщение</h2>
                     <ul class="list-group list-group-flush mb-3">
-                        @foreach (var item in Model)
+                        @foreach (var item in Model.CartItems)
                         {
                             <li class="list-group-item px-0 d-flex justify-content-between gap-3">
-                                <span>@item.Product!.ProductName <span class="text-secondary">× @item.Quantity</span></span>
-                                <span class="text-nowrap">@((item.Product.Price * item.Quantity).ToString("C"))</span>
+                                <span>@(item.Product?.ProductName ?? "Недостъпен продукт") <span class="text-secondary">× @item.Quantity</span></span>
+                                <span class="text-nowrap">@(((item.Product?.Price ?? 0) * item.Quantity).ToString("C"))</span>
                             </li>
                         }
+
                     </ul>
                     <div class="d-flex justify-content-between align-items-center border-top pt-3">
                         <span class="fw-semibold">Общо</span>
@@ -98,3 +114,7 @@
         </aside>
     </div>
 </section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

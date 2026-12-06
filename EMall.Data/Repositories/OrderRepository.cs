@@ -4,6 +4,7 @@ using EMall.Data.Exceptions;
 using EMall.Data.Repositories.Base;
 using EMall.Data.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using System.Data;
 using static EMall.Data.EntityModels.Common.DbConstants.BaseRepositoryRelated;
 using static EMall.Data.EntityModels.Common.DbConstants.OrderProductRelated;
 using static EMall.Data.EntityModels.Common.DbConstants.OrderRelated;
@@ -51,6 +52,61 @@ namespace EMall.Data.Repositories
 
             order.OrderProducts = orderProducts;
             return order;
+        }
+
+        /// <summary>
+        ///  Creates order with the products from the cart.
+        /// </summary>
+        /// <param name="cartOwnerId">The ID of the cart owner - guest or user</param>
+        /// <param name="customerName">The name of the customer</param>
+        /// <param name="customerEmail">The email of the customer</param>
+        /// <param name="addressForShipping">Address for shipping</param>
+        /// <param name="paymentMethod">Payment method</param>
+        public async Task<int?> CreateFromCartAsync(
+            string cartOwnerId,
+            string customerName,
+            string customerEmail,
+            string addressForShipping,
+            string paymentMethod
+        ){
+            await using var transaction = await this
+                .DbContext
+                .Database
+                .BeginTransactionAsync(IsolationLevel.Serializable);
+
+            var cartItems = await this.DbContext.CartItems
+                .Include(cartItem => cartItem.Product)
+                .Where(cartItem => cartItem.OwnerId == cartOwnerId)
+                .ToListAsync();
+
+            if (cartItems.Count == 0 || cartItems.Any(cartItem => cartItem.Product is null))
+            {
+                return null;
+            }
+
+            var order = new Order
+            {
+                CustomerName = customerName,
+                CustomerEmail = customerEmail,
+                AddressForShipping = addressForShipping,
+                PaymentMethod = paymentMethod,
+                CreatedOn = DateTime.UtcNow,
+                Status = "Pending",
+                TotalPrice = cartItems.Sum(cartItem =>
+                    Convert.ToDecimal(cartItem.Product!.Price) * cartItem.Quantity),
+                OrderProducts = [.. cartItems.Select(cartItem => new OrderProduct
+                {
+                    ProductId = cartItem.ProductId,
+                    Quantity = cartItem.Quantity
+                })]
+            };
+
+            await this.DbContext.Orders.AddAsync(order);
+            this.DbContext.CartItems.RemoveRange(cartItems);
+            await this.DbContext.SaveChangesAsync();
+            await transaction.CommitAsync();
+
+            return order.OrderId;
         }
 
         /// <summary>

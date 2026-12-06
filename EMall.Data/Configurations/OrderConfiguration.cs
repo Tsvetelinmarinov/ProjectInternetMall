@@ -7,7 +7,13 @@ namespace EMall.Data.Configurations
     public class OrderConfiguration : IEntityTypeConfiguration<Order>
     {
         public void Configure(EntityTypeBuilder<Order> builder)
-            => builder.HasData(this.GetSeedData());
+        {
+            builder.Property(order => order.PaymentMethod)
+                   .HasMaxLength(32)
+                   .HasDefaultValue("unknown");
+
+            builder.HasData(this.GetSeedData());
+        }
         
 
 #pragma warning disable CA1822 // Mark members as static

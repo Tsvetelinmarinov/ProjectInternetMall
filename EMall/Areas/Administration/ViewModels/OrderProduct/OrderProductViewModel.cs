@@ -6,6 +6,7 @@ namespace EMall.Areas.Administration.ViewModels.OrderProduct
     {
         public int OrderId { get; set; }
         public int ProductId { get; set; }
+        public int Quantity { get; set; } = 1;
         public ProductViewModel? Product { get; set; }
     }
 }

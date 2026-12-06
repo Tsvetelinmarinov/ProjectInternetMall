@@ -25,6 +25,23 @@ namespace EMall.Core.Services.Interfaces
         Task<OrderServiceModel> FindOrderById(int? id);
 
         /// <summary>
+        /// Creates an order from the customer's cart.
+        /// </summary>
+        /// <param name="cartOwnerId">The identifier of the cart owner.</param>
+        /// <param name="customerName">The customer's name.</param>
+        /// <param name="customerEmail">The customer's email address.</param>
+        /// <param name="addressForShipping">The address to which the order is shipped.</param>
+        /// <param name="paymentMethod">The payment method used for the order.</param>
+        /// <returns>The created order identifier, or null when the order could not be created.</returns>
+        Task<int?> CreateFromCart(
+            string cartOwnerId,
+            string customerName,
+            string customerEmail,
+            string addressForShipping,
+            string paymentMethod
+        );
+
+        /// <summary>
         ///  Updates existing Order entity.
         /// </summary>
         /// <param name="inputServiceModel">

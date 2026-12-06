@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
+﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace EMall.Data.EntityModels
 {
@@ -10,6 +11,9 @@ namespace EMall.Data.EntityModels
         // Configuration with Fluent in configuration file.
         public int OrderId { get; set; }
         public int ProductId { get; set; }
+
+        [Range(1, 100)]
+        public int Quantity { get; set; } = 1;
 
         [InverseProperty("OrderProducts")]
         public virtual Order? Order { get; set; }

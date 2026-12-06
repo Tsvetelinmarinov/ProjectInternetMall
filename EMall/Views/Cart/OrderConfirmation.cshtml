@@ -1,0 +1,15 @@
+@{
+    ViewData["Title"] = "Поръчката е записана";
+}
+
+<section class="container py-5">
+    <div class="card border-0 shadow-sm rounded-4 mx-auto" style="max-width: 42rem;">
+        <div class="card-body p-4 p-md-5 text-center">
+            <div class="display-5 text-success mb-3" aria-hidden="true">✓</div>
+            <h1 class="h2 fw-bold">Поръчката е записана</h1>
+            <p class="text-secondary">Номер на поръчката: <strong>#@ViewBag.OrderId</strong></p>
+            <p role="status">@ViewBag.ConfirmationMessage</p>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-primary rounded-pill px-4 mt-2">Към началната страница</a>
+        </div>
+    </div>
+</section>

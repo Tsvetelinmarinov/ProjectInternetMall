@@ -6,6 +6,14 @@
     bool isProcessing = Model.Status.ToString() == "Processing";
     var products = Model.Products ?? new();
     var productPageCount = (products.Count + 3) / 4;
+    var paymentMethodLabel = Model.PaymentMethod switch
+    {
+        "cash" => "В брой при доставка",
+        "bank-transfer" => "Банков превод",
+        "epay" => "ePay",
+        "paypal" => "PayPal",
+        _ => "Не е посочен"
+    };
 }
 
 <div class="container my-5">
@@ -53,7 +61,7 @@
                                             {
                                                 <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
                                                     <h5 class="card-title mb-0">@product.ProductName</h5>
-                                                    <span class="fw-semibold text-success">@product.Price.ToString("N2") евро.</span>
+                                                    <span class="fw-semibold text-success">@product.Price.ToString("N2") евро. × @orderProduct.Quantity</span>
                                                 </div>
 
                                                 <p class="text-muted small mb-2">Продукт № @orderProduct.ProductId</p>
@@ -88,7 +96,7 @@
                                             }
                                             else
                                             {
-                                                <p class="text-muted mb-0">Продукт № @orderProduct.ProductId — информацията за продукта не е налична.</p>
+                                                <p class="text-muted mb-0">Продукт № @orderProduct.ProductId — количество: @orderProduct.Quantity; информацията за продукта не е налична.</p>
                                             }
                                         </div>
                                     </article>
@@ -144,6 +152,11 @@
                             <div class="col-md-6">
                                 <label asp-for="Status" class="form-label fw-semibold text-muted">Статус</label>
                                 <div class="form-control-plaintext fs-5 border-bottom pb-2">@Model.Status</div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold text-muted">Метод на плащане</label>
+                                <div class="form-control-plaintext fs-5 border-bottom pb-2">@paymentMethodLabel</div>
                             </div>
 
                             <!-- Обща сума -->
