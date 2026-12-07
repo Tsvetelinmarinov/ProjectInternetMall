@@ -194,7 +194,7 @@ namespace EMall
                 if (cartsNeedMerge)
                 {
                     // Get the cart service + user ID from the ASP.NET Identity system cookie.
-                    var cartService = app.Services.GetRequiredService<ICartService>();
+                    var cartService = httpContext.RequestServices.GetRequiredService<ICartService>();
                     var userId = httpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
 
                     // Merge guest`s carts with user`s cart and
