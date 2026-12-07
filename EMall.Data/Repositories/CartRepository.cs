@@ -113,7 +113,6 @@ namespace EMall.Data.Repositories
             var cartItemForCurrentUser = await this._db
                 .CartItems
                 .Where((cartItem) => cartItem.OwnerId == ownerId)
-                .AsNoTracking()
                 .ToListAsync()
                 ?? throw new DbException(NoItemsForSpecifiedUser);
 
@@ -137,7 +136,6 @@ namespace EMall.Data.Repositories
             var guestItems = await this._db
                .CartItems
                .Where((item) => item.OwnerId == guestId)
-               .AsNoTracking()
                .ToListAsync()
                ?? throw new DbException(NoItemsForSpecifiedUser);
 
@@ -145,7 +143,6 @@ namespace EMall.Data.Repositories
             var userItems = await this._db
                 .CartItems
                 .Where((item) => item.OwnerId == loggedInUserId)
-                .AsNoTracking()
                 .ToListAsync()
                 ?? throw new DbException(NoItemsForSpecifiedUser);
 

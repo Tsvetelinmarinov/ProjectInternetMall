@@ -38,7 +38,7 @@ namespace EMall.ViewModels.ModelBinders
             if (successfullParsingOfPrice is false)
             {
                 bool successErrorAdding = bindingContext.ModelState.TryAddModelError(
-                    productData.RawPrice,
+                    "Price",
                     UnsuccessfullParsingOfPrice
                 );
 
@@ -105,7 +105,7 @@ namespace EMall.ViewModels.ModelBinders
             if (string.IsNullOrWhiteSpace(productNameRaw))
             {
                 bool successErrorAdding = bindingContext.ModelState.TryAddModelError(
-                        productNameRaw,
+                        "ProductName",
                         InvalidProductName
                 );
 
@@ -120,7 +120,7 @@ namespace EMall.ViewModels.ModelBinders
             if (string.IsNullOrWhiteSpace(productDescriptionRaw))
             {
                 bool successErrorAdding = bindingContext.ModelState.TryAddModelError(
-                        productDescriptionRaw,
+                        "Description",
                         InvalidProductDescription
                 );
 
@@ -135,7 +135,7 @@ namespace EMall.ViewModels.ModelBinders
             if (string.IsNullOrWhiteSpace(productPriceRaw))
             {
                 bool successErrorAdding = bindingContext.ModelState.TryAddModelError(
-                       productPriceRaw,
+                       "Price",
                        InvalidProductPrice
                 );
 
@@ -150,8 +150,8 @@ namespace EMall.ViewModels.ModelBinders
             if (string.IsNullOrWhiteSpace(productCategoryRaw))
             {
                 bool successErrorAdding = bindingContext.ModelState.TryAddModelError(
-                        productCategoryRaw,
-                        InvalidProductName
+                        "Category.CategoryName",
+                        InvalidProductCategory
                 );
 
                 // If the error has not been added, that's means we reach

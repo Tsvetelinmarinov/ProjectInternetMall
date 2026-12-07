@@ -23,10 +23,15 @@ namespace EMall.Core.Services
         /// </returns>
         public async Task<IEnumerable<CategoryServiceModel>> GetAllCategoriesAsync()
         {
-            IEnumerable<Category> categoryEntities = (IEnumerable<Category>)await repository.GetAllCategoriesAsync();
+            var categoryEntities = await repository.GetAllCategoriesAsync();
+            var categories = new List<Category>();
+            await foreach (var category in categoryEntities)
+            {
+                categories.Add(category);
+            }
 
             IEnumerable<CategoryServiceModel> categoryServiceModels
-                = autoMapper.Map<IEnumerable<CategoryServiceModel>>(categoryEntities)
+                = autoMapper.Map<IEnumerable<CategoryServiceModel>>(categories)
                   ?? throw new ServiceException(UnableToMapCategoryToCategoryServiceOutputModel);
 
             return categoryServiceModels;
