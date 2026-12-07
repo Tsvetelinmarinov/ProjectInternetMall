@@ -22,8 +22,8 @@ namespace EMall.Controllers
             string? searchTerm = null,
             string? sortBy = "name",
             string? sortDirectory = "asc",
-            int page = 1)
-        {
+            int page = 1
+        ){
             const int pageSize = 20;
             var products = await this._productService.GetAllProductsForCategory(categoryId);
 

@@ -11,9 +11,11 @@
 
 <main class="container product-details-page py-4 py-lg-5">
     <nav class="details-breadcrumb" aria-label="Навигация">
-        <a asp-controller="Catalog" asp-action="Index">
+        <a asp-controller="Products"
+           asp-action="LoadProducts"
+           asp-route-categoryId="@(Model.Category?.CategoryId)">
             <i class="bi bi-arrow-left" aria-hidden="true"></i>
-            <span>Обратно към каталога</span>
+            <span>Назад към продуктите в категорията</span>
         </a>
         <span aria-hidden="true">/</span>
         <span>@(Model.Category?.CategoryName ?? "Продукти")</span>
@@ -60,7 +62,7 @@
 
                 <div class="detail-price-block">
                     <span class="detail-price-label">Цена</span>
-                    <p class="detail-price">@Model.Price.ToString("N2") <span>лв.</span></p>
+                    <p class="detail-price">@Model.Price.ToString("N2") <span>€</span></p>
                 </div>
 
                 <div class="detail-description">
