@@ -1,174 +1,192 @@
-﻿# TechMall — E-Commerce Platform For Technology
+﻿# TechMall (EMall)
 
-A layered online electronics store built with **ASP.NET Core MVC (.NET 10)**, **Entity Framework Core 10** and **SQL Server**. The project combines a public category catalog with a full administrative back office for managing products, orders and users, with a strong focus on clean architecture, security and careful data handling.
+**A layered electronics store built with ASP.NET Core MVC**
 
-![.NET](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white)
+TechMall is a full-stack e-commerce learning project: customers can browse products, manage a cart, check out, and review their orders; administrators manage the catalogue, orders, and store dashboard.
+
+![.NET 10](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white)
 ![ASP.NET Core MVC](https://img.shields.io/badge/ASP.NET%20Core-MVC-512BD4?logo=dotnet&logoColor=white)
-![EF Core](https://img.shields.io/badge/EF%20Core-10.0-512BD4)
+![Entity Framework Core](https://img.shields.io/badge/EF%20Core-10-512BD4)
 ![SQL Server](https://img.shields.io/badge/SQL%20Server-2025-CC2927?logo=microsoftsqlserver&logoColor=white)
-![License](https://img.shields.io/badge/license-MIT-green)
+![Tests](https://img.shields.io/badge/tests-NUnit-25A162?logo=nunit&logoColor=white)
+![License](https://img.shields.io/badge/license-MIT-2ea44f)
+
+> **Project status:** Core storefront, customer cart and checkout, Identity account pages, administration features, and automated tests are implemented. Payment methods are recorded with an order; the application does not connect to live payment gateways.
 
 ---
 
-## Table of Contents
+## Contents
 
-- [About](#about)
+- [Overview](#overview)
 - [Features](#features)
 - [Architecture](#architecture)
-- [Tech Stack](#tech-stack)
-- [Solution Structure](#solution-structure)
-- [Data Model](#data-model)
-- [Engineering Highlights](#engineering-highlights)
-- [Getting Started](#getting-started)
-- [Configuration](#configuration)
-- [Limitations & Roadmap](#limitations--roadmap)
-- [Author & License](#author--license)
+- [Technology](#technology)
+- [Solution structure](#solution-structure)
+- [Data model](#data-model)
+- [Selected implementation details](#selected-implementation-details)
+- [Run locally](#run-locally)
+- [Configuration reference](#configuration-reference)
+- [Tests and coverage](#tests-and-coverage)
+- [Known limitations](#known-limitations)
+- [License and author](#license-and-author)
 
 ---
 
-## About
+## Overview
 
-**EMall** is a learning project built to industry standards: an online electronics store that walks the full path of a web application — from database modelling and migrations, through data access and business logic layers, to MVC controllers, Razor views and client-side JavaScript.
+**TechMall** (the `EMall` solution) is a Bulgarian-language online store for consumer electronics. It demonstrates a complete request path from a responsive Razor interface through MVC controllers and application services to repositories and SQL Server.
 
-The main emphases of the implementation:
-
-- **strict layer separation** — every layer owns its models and its AutoMapper profiles, so EF entities never leak into views;
-- **an admin panel that actually works on data** — search, sorting, pagination, image uploads and order management;
-- **secure by default** — Identity with roles, anti-forgery protection, HSTS, upload validation and path traversal defenses;
-- **attention to detail** — constants instead of hardcoded strings, handling of partial failures (for example a file that could not be deleted), and concurrency-safe seeding.
+The solution is organized into focused projects rather than a single web application. Entity models, service contracts, view models, and mapping profiles form explicit boundaries between persistence, business logic, and presentation. The web application uses ASP.NET Core Identity for customer accounts and role-protected administration.
 
 ## Features
 
-### Public site
+### 🛍️ Storefront
 
-| Feature | Description |
+| Capability | What it does |
 | --- | --- |
-| Home page | Store presentation |
-| Category catalog | Six categories (laptops, smartphones, gaming, audio, smart home, accessories) with icon, color, description and product count |
-| Interactive cards | Lightweight 3D tilt and pointer-follow highlight built with CSS custom properties and vanilla JS, respecting `prefers-reduced-motion` |
-| Localization | `bg-BG` and `en-EN` cultures via `UseRequestLocalization` |
-| Registration & login | ASP.NET Core Identity with email confirmation, lockout and 2FA |
+| Home and category catalogue | Browse six seeded categories: laptops, smartphones, gaming, audio, smart home, and accessories. |
+| Product listing | Search product names and descriptions, sort by name or price, and navigate paginated results. |
+| Product details | View product descriptions, an ordered image gallery, and specification claims. |
+| Responsive product cards | Modern cards with subtle pointer interaction and reduced-motion support. |
+| Localization | Supports Bulgarian (`bg-BG`) and English (`en-EN`) request cultures. |
 
-### Admin panel (`/Administration`)
+### 🛒 Cart and checkout
 
-| Feature | Description |
+| Capability | What it does |
 | --- | --- |
-| Dashboard | Total products, orders and users, pending orders, revenue, per-category distribution, latest 5 orders |
-| Products | List by category, search across name and description, sort by name/price, 20 per page |
-| Add product | Name, description, price, category, eight specification claims and exactly 5 images |
-| Edit product | Update fields; existing images are replaced only when a new set of 5 is uploaded |
-| Delete product | Removes the record from the database and cleans up the files in `wwwroot` |
-| Orders | Sortable list by number, customer, date, total and status; details view; edit status and shipping address |
-| AJAX behavior | Search and sorting return a partial view without a page reload, with `AbortController` cancelling stale requests |
+| Guest and signed-in carts | Cart ownership is associated with a guest cookie or the authenticated Identity user. |
+| Cart continuity | On sign-in, a guest cart is merged into the user's cart; duplicate product quantities are combined. |
+| Cart updates | Add, remove, and change item quantities; AJAX updates return refreshed line and cart totals. |
+| Checkout | Validate customer and shipping details, choose a recorded payment method, and create an order from the cart. |
+| Order confirmation | Show the created order reference and a payment-specific informational message. |
 
-### Security & reliability
+Supported payment selections are cash on delivery, bank transfer, ePay, and PayPal. **They are selection/recording options only; no payment is charged by an external provider.**
 
-- `[Authorize(Roles = "Administrator")]` on a base controller, protecting the entire admin area;
-- `[ValidateAntiForgeryToken]` on every POST action plus `UseAntiforgery()` in the pipeline;
-- `UseHsts()` and `UseHttpsRedirection()` in production, with a dedicated production error page;
-- parameterized queries (`ParameterTranslationMode.MultipleParameters`) as a defense against SQL injection;
-- upload validation by extension, MIME type and size (max 5 MB), GUID-based file names, and a check that delete paths stay inside `/images/products`;
-- on partial failure, saved files are rolled back and the user gets an accurate warning instead of a misleading success message;
-- a soft delete flag (`IsDeleted`) on products, paired with a global query filter so removed records disappear from every query automatically.
+### 👤 Customer account
+
+- Register and sign in with ASP.NET Core Identity.
+- Manage profile information, email, password, and personal data.
+- View an account's order history and open order details.
+- Identity configuration includes password rules, confirmed-account sign-in, and lockout settings.
+
+### 🛠️ Administration (`/Administration`)
+
+| Area | Capabilities |
+| --- | --- |
+| Dashboard | Product, order, and user totals; pending order count; revenue summed from order totals; category distribution; latest orders. |
+| Products | Browse by category, search by product name or description, sort by name or price, and paginate results. |
+| Product editor | Create and update products with a category, eight specification claims, and a five-image gallery. |
+| Image lifecycle | Validate uploads, store generated file names, replace galleries on edit, and clean up files when appropriate. |
+| Orders | Sort and inspect orders; update order status and shipping address. |
+| AJAX catalogue | Search/sort results update without a full page reload; stale requests are cancelled by the browser client. |
+
+### 🔐 Security and reliability
+
+- Role-based authorization protects the administration area.
+- Cart mutations, checkout, and product edit/delete operations validate antiforgery tokens; authentication and authorization use ASP.NET Core Identity middleware.
+- Production uses HTTPS redirection, HSTS, and a user-facing error route.
+- Product image uploads are limited by file type and size, use generated names, and are stored under the product-image directory.
+- Product deletion uses a soft-delete flag and an EF Core query filter.
+- Repository and service boundaries keep database operations and business rules out of the UI.
+- Seed operations are transactional and designed to avoid duplicate demo products and order links.
 
 ## Architecture
 
-The solution is split into eight projects across four logical layers. Dependencies only point downwards — WebMVC knows nothing about EF, and Data knows nothing about MVC.
+The solution contains ten projects grouped into web, application, and data concerns. Web projects consume services and view models; persistence-specific entities and EF Core repositories remain in the data layer.
 
 ```mermaid
-flowchart TD
-    subgraph Web["WebMVC"]
-        MVC["EMall<br/>Controllers · Razor Views · Areas"]
+flowchart LR
+    subgraph Web["Presentation · ASP.NET Core MVC"]
+        APP["EMall<br/>Controllers · Razor · Identity"]
         VM["EMall.ViewModels"]
-        WEX["EMall.Exceptions"]
-        WAM["EMall.AutoMapper"]
+        WMAP["EMall.AutoMapper"]
+        WERR["EMall.Exceptions"]
     end
 
-    subgraph Services["Services"]
-        CORE["EMall.Core<br/>Services · Interfaces"]
-        SM["EMall.Core.ServiceModels"]
-        CAM["EMall.Core.AutoMapper"]
+    subgraph Application["Application · business logic"]
+        CORE["EMall.Core<br/>Services · interfaces"]
+        DTO["EMall.Core.ServiceModels"]
+        CMAP["EMall.Core.AutoMapper"]
     end
 
-    subgraph Data["Data"]
-        DAL["EMall.Data<br/>DbContext · Repositories · Seeders"]
-        ENT["EMall.Data.EntityModels"]
+    subgraph Persistence["Persistence · EF Core"]
+        DATA["EMall.Data<br/>DbContext · repositories · seeders"]
+        ENTITY["EMall.Data.EntityModels"]
+        SQL[("SQL Server")]
     end
 
-    DB[("SQL Server 2025")]
+    TESTS["EMall.Tests<br/>NUnit"]
+    TESTDB[("SQLite in-memory")]
 
-    MVC --> VM
-    MVC --> WEX
-    MVC --> WAM
-    MVC --> CORE
-    WAM --> SM
-    CAM --> SM
-    CORE --> SM
-    CORE --> DAL
-    DAL --> ENT
-    DAL --> DB
+    APP --> VM
+    APP --> CORE
+    APP --> WMAP
+    APP --> WERR
+    WMAP --> DTO
+    CMAP --> DTO
+    CORE --> DTO
+    CORE --> DATA
+    DATA --> ENTITY
+    DATA --> SQL
+    TESTS --> APP
+    TESTS --> CORE
+    TESTS --> TESTDB
 ```
 
-**The path of a request** is the same on every screen:
+### Request lifecycle
 
+```text
+Browser → MVC controller → application service → repository → EF Core → SQL Server
+        ← Razor view   ← view model       ← service model ← entity
 ```
-HTTP → Controller → Service (business rules) → Repository (EF Core) → SQL Server
-                  ← ServiceModel ← Entity
-     ← ViewModel ← AutoMapper
-```
 
-This creates three explicit mapping boundaries — `Entity ↔ ServiceModel ↔ ViewModel` — and allows the data source or the UI technology to be swapped without touching business logic.
+AutoMapper profiles translate between the persistence, service, and presentation models. Controllers coordinate HTTP concerns; services own application behavior; repositories encapsulate database access.
 
-## Tech Stack
+## Technology
 
-| Area | Technologies |
+| Concern | Technologies |
 | --- | --- |
-| Platform | .NET 10, ASP.NET Core MVC, Razor, Areas, Razor Pages (Identity) |
-| Data | Entity Framework Core 10, SQL Server 2025 (compatibility level 170), Code-First migrations, Fluent API configurations, `HasData` seeding |
-| Security | ASP.NET Core Identity, roles, lockout, 2FA, antiforgery, HSTS |
-| Mapping | AutoMapper 17 with a dedicated profile per layer |
-| Front end | Bootstrap 5, Bootstrap Icons, custom CSS, vanilla JavaScript (`fetch`, `AbortController`, CSS custom properties) |
-| Tooling | Visual Studio / `dotnet` CLI, `.slnx` solution format, EF Core Tools, User Secrets |
+| Web | .NET 10, ASP.NET Core MVC, Razor Views, Areas, Identity Razor Pages |
+| Data | Entity Framework Core 10, SQL Server, migrations, Fluent API configurations |
+| Identity | ASP.NET Core Identity, user/administrator roles, password policy and lockout |
+| Mapping | AutoMapper 17 with profiles at application boundaries |
+| UI | Bootstrap 5, Bootstrap Icons, custom CSS, vanilla JavaScript and `fetch` |
+| Tests | NUnit 4, Microsoft.NET.Test.Sdk, Coverlet, SQLite in-memory repository tests |
+| Tooling | Visual Studio, .NET CLI, `.slnx`, EF Core Tools, User Secrets |
 
-## Solution Structure
+The web application targets `net10.0`. The test project currently targets `net11.0`; therefore use a .NET 11 SDK to build and run the complete solution and a .NET 10 runtime to host the application.
 
-```
+## Solution structure
+
+```text
 ProjectInternetMall.slnx
-├── EMall/                          # Web layer
-│   ├── Controllers/                # Home, Catalog, Core (base)
-│   ├── Areas/Administration/       # AdminHome, Products, Orders + ViewModels
-│   ├── Areas/Identity/             # Scaffolded Identity pages with custom styling
-│   ├── PipelineFilters/            # Result filter for the X-Developer header
-│   ├── Constants/                  # All user-facing and log message constants
-│   ├── Views/ · wwwroot/           # Razor views, CSS, JS
-│   └── Program.cs                  # DI, pipeline, migrations and seeding on startup
-├── EMall.Core/                     # Business logic
-│   ├── Services/                   # ProductService, CategoryService, OrderService
-│   ├── Exceptions/                 # ServiceException
-│   └── Common/                     # ServiceConstants
-├── EMall.Data/                     # Data access
-│   ├── DatabaseContext/            # ApplicationDbContext
-│   ├── Repositories/               # Base and specialized repositories
-│   ├── Configurations/             # Fluent API + seed data
-│   ├── SeedData/                   # Products, orders, demo users
-│   └── Migrations/                 # 18 migrations
-├── EMall.Data.EntityModels/        # Product, Category, Order, OrderProduct, ProductClaim, ProductImage
-├── EMall.Core.ServiceModels/       # DTOs between Services and Data
-├── EMall.ViewModels/               # View models + custom model binder
-├── EMall.Core.AutoMapper/          # Entity ↔ ServiceModel profiles
-├── EMall.AutoMapper/               # ServiceModel ↔ ViewModel profiles
-└── EMall.Exceptions/               # WebException
+├── EMall/                         # ASP.NET Core MVC application
+│   ├── Controllers/               # Storefront, cart, and customer orders
+│   ├── Areas/Administration/       # Dashboard, product/order management
+│   ├── Areas/Identity/             # Identity pages and account order history
+│   ├── Views/                      # Razor UI
+│   ├── wwwroot/                    # CSS, JavaScript, and static assets
+│   └── Program.cs                  # DI, middleware, migrations, startup seeding
+├── EMall.Core/                    # Application services and interfaces
+├── EMall.Core.ServiceModels/      # Service-layer models
+├── EMall.Core.AutoMapper/         # Entity-to-service mappings
+├── EMall.Data/                    # DbContext, repositories, configurations, seeders
+├── EMall.Data.EntityModels/       # EF Core entities
+├── EMall.ViewModels/              # UI models and product form model binder
+├── EMall.AutoMapper/              # Service-to-view mappings
+├── EMall.Exceptions/              # Web/application-facing exceptions
+└── EMall.Tests/                   # NUnit unit and SQLite-backed repository tests
 ```
 
-## Data Model
+## Data model
 
 ```mermaid
 erDiagram
-    CATEGORY ||--o{ PRODUCT : "contains"
-    PRODUCT ||--o{ PRODUCT_IMAGE : "has"
-    PRODUCT ||--o{ PRODUCT_CLAIM : "described by"
-    PRODUCT ||--o{ ORDER_PRODUCT : "appears in"
-    ORDER ||--o{ ORDER_PRODUCT : "contains"
+    CATEGORY ||--o{ PRODUCT : contains
+    PRODUCT ||--o{ PRODUCT_IMAGE : has
+    PRODUCT ||--o{ ORDER_PRODUCT : included_in
+    ORDER ||--o{ ORDER_PRODUCT : contains
+    PRODUCT ||--o{ CART_ITEM : selected_in
 
     CATEGORY {
         int CategoryId PK
@@ -179,12 +197,11 @@ erDiagram
     }
     PRODUCT {
         int ProductId PK
-        string ProductName
+        string ProductName UK
         string Description
         double Price
         int CategoryId FK
         bool IsDeleted
-        vector Vector "VECTOR(768), reserved"
     }
     PRODUCT_IMAGE {
         int ProductImageId PK
@@ -192,112 +209,146 @@ erDiagram
         int DisplayOrder
         int ProductId FK
     }
-    PRODUCT_CLAIM {
-        string ClaimName
-        string ClaimValue
-    }
     ORDER {
         int OrderId PK
         string CustomerName
         string CustomerEmail
+        string PaymentMethod
         string Status
         datetime CreatedOn
-        money TotalPrice
+        decimal TotalPrice
         string AddressForShipping
     }
     ORDER_PRODUCT {
         int OrderId PK,FK
         int ProductId PK,FK
+        int Quantity
+    }
+    CART_ITEM {
+        int Id PK
+        string OwnerId
+        int ProductId FK
+        int Quantity
+        datetime UpdatedAt
     }
 ```
 
-`ProductClaim` is a complex collection persisted as JSON inside the product row (an EF Core 10 capability). Claims are read with a single SELECT, keep their order, and need no extra table or join. `ProductImage` carries a unique index on `(ProductId, DisplayOrder)` to keep the gallery ordered and free of duplicate positions. `OrderProduct` is an explicit join table with a composite key configured through the Fluent API.
+`Product.Claims` is an EF Core complex collection stored as JSON with the product. Product images are separate rows with a unique `(ProductId, DisplayOrder)` index. `OrderProduct` is the order/product join entity. A cart owner is either an Identity user ID or a guest identifier held in a cookie; orders are associated with the customer email rather than an Identity foreign key. Identity's own user and role tables are omitted from this commerce-focused diagram. The product vector property is reserved for future semantic-search work and is not used by the current storefront.
 
-## Engineering Highlights
+### Customer journey
 
-These are the parts that contain real engineering work rather than scaffolding:
+```mermaid
+flowchart LR
+    C["Browse catalogue"] --> P["View product"]
+    P --> G["Add to guest or account cart"]
+    G --> L["Sign in / merge cart"]
+    L --> CO["Checkout"]
+    CO --> O["Order created"]
+    O --> H["Review order in profile"]
+```
 
-**1. A custom `IModelBinder` for the product form.**
-The default ASP.NET Core binder cannot pair up dynamic `Claims[n].ClaimName` / `Claims[n].ClaimValue` fields into claim objects, nor build a `CategoryViewModel` from a name alone. `ProductViewModelModelBinder` reads raw values from the `ValueProvider`, assembles the eight claims, parses the price and returns a ready model, adding errors to `ModelState` when input is invalid.
+## Selected implementation details
 
-**2. A result filter with the Options pattern.**
-`AsyncResultFilterForAddingXDeveloperHeader` appends an `X-Developer` header to every response. The value comes from configuration through `IOptions<XDeveloperHeaderOptions>`, registered with `builder.Services.Configure<>()` — an example of configuring cross-cutting pipeline behavior without overriding MVC.
+- **Custom product form binding:** `ProductViewModelModelBinder` assembles eight posted specification pairs, parses the product price, resolves the category model, and adds validation errors for malformed or missing input.
+- **Layered mapping:** entity, service, and view models are separated by AutoMapper profiles; EF entities are not used as MVC form models.
+- **Image safety:** product upload validates exactly five files, accepted image extensions/content types, and a 5 MB per-file limit. Names are generated rather than derived from user input. When replacing images, old files are removed only after the product update succeeds.
+- **Guest-cart merge:** when a signed-in request arrives with a guest-cart cookie, the guest and account carts are merged and the guest cookie is cleared.
+- **Resilient seed data:** startup applies EF migrations and seeds categories, products, orders, and demo users. The dashboard seeder wraps writes in a transaction and acquires a SQL Server application lock when running against SQL Server.
+- **AJAX product search:** catalogue pages call `Products/LoadProducts` with search, sort, and page parameters. An XMLHttpRequest header selects an HTML partial response instead of a full page.
+- **Dashboard totals:** revenue is calculated from the total values of orders, rather than a fixed sample number.
+- **Cross-cutting configuration:** an MVC result filter adds the configured `X-Developer` response header using the Options pattern.
 
-**3. The full lifecycle of a product image.**
-Upload → validation (count, size, extension, MIME) → save under a GUID name → persist the URL → on edit, capture the old URLs → delete the old files only after the database write succeeds. If anything fails mid-way, already-saved files are removed so no orphans are left on disk.
+### AJAX search example
 
-**4. Concurrency-safe seeding.**
-`AdminDashboardDataSeeder` runs inside a transaction and takes an exclusive lock via `sp_getapplock`, preventing duplicate products when several instances start at once. Migrations run automatically at startup, followed by seeding of categories, products, orders and demo users.
+```http
+GET /Products/LoadProducts?categoryId=1&searchTerm=ThinkPad&sortBy=price&sortDirectory=asc&page=1
+X-Requested-With: XMLHttpRequest
+```
 
-**5. Migrations with real data hygiene.**
-Beyond the initial schema there are migrations that add color to categories, soft delete and a vector column, switch from a single image to a gallery, and separately deduplicate categories and products while enforcing a unique index on their names.
+The endpoint returns the matching product-results partial. The JavaScript client debounces input and aborts an outdated request when a newer search is made.
 
-**6. Server-side search that feels client-side.**
-`ShowProducts` filters, sorts and paginates on the server and returns a partial view when the request carries `X-Requested-With: XMLHttpRequest`. The client debounces input, aborts the previous request and manages the `aria-busy` state.
-
-**7. Constants instead of magic strings.**
-Validation messages, sorting keys and error messages live in `DbConstants`, `ServiceConstants`, `WebConstants` and `WebValidationConstants`, grouped by domain.
-
-## Getting Started
+## Run locally
 
 ### Prerequisites
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/download)
-- SQL Server 2022 or newer (the project uses compatibility level 170, i.e. SQL Server 2025; lower it in `Program.cs` for older servers)
-- Optional: Visual Studio 2022+ or VS Code with the C# extension
+- SQL Server 2025, or a SQL Server version that supports the configured compatibility level 170.
+- .NET 10 runtime to run the web application.
+- .NET 11 SDK to build the full solution and run `EMall.Tests` (the test project targets `net11.0`).
+- Optional: Visual Studio 2026 or VS Code with the C# extension.
 
-### Steps
+### 1. Clone the repository
 
 ```bash
-# 1. Clone
-git clone https://github.com/<username>/ProjectInternetMall.git
+git clone https://github.com/Tsvetelinmarinov/ProjectInternetMall.git
 cd ProjectInternetMall
-
-# 2. Database connection — via User Secrets (recommended)
-cd EMall
-dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=.;Database=EMallDatabase;Trusted_Connection=True;TrustServerCertificate=true;Encrypt=false;"
-
-# 3. Admin and demo credentials
-dotnet user-secrets set "AdminProfile:Email" "admin@example.com"
-dotnet user-secrets set "AdminProfile:Password" "<strong-password>"
-dotnet user-secrets set "DemoUsers:InitialPassword" "<strong-password>"
-
-# 4. Run
-dotnet run
 ```
 
-The app is available at `https://localhost:7006` (or `http://localhost:5177`).
+### 2. Configure local secrets
 
-On first start, migrations are applied automatically and the database is seeded with six categories, demo products, three orders and twenty demo customer accounts linked to those orders. The `Administrator` role is created and assigned to the email in `AdminProfile:Email`.
+The web project already has a User Secrets ID. Set a SQL Server connection string, an administrator account, and the password used for seeded demo accounts. Replace the sample values with your own local values:
 
-> **Important:** passwords and the connection string belong in User Secrets or environment variables, not in `appsettings.json`. If the file has ever been committed with real values, rotate the password and keep sensitive keys out of version control.
+```bash
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost;Database=EMallDatabase;Trusted_Connection=True;TrustServerCertificate=True;Encrypt=False;" --project EMall/EMall.csproj
+dotnet user-secrets set "AdminProfile:Email" "admin@example.com" --project EMall/EMall.csproj
+dotnet user-secrets set "AdminProfile:Password" "Replace-with-a-strong-local-password" --project EMall/EMall.csproj
+dotnet user-secrets set "DemoUsers:InitialPassword" "Replace-with-a-strong-local-password" --project EMall/EMall.csproj
+```
 
-## Configuration
+Use a SQL Server connection string that matches your local setup. Keep passwords and connection strings out of committed configuration files; use User Secrets locally and an approved secret store for deployed environments.
+
+### 3. Start the application
+
+```bash
+dotnet run --project EMall/EMall.csproj --launch-profile https
+```
+
+The HTTPS launch profile uses `https://localhost:7006` and `http://localhost:5177`. At startup, the app applies migrations, seeds six categories, demo products and orders, creates demo customer accounts when a demo password is configured, and assigns the configured admin account to the `Administrator` role.
+
+### 4. Build and test
+
+```bash
+dotnet build ProjectInternetMall.slnx
+dotnet test EMall.Tests/EMall.Tests.csproj
+```
+
+Repository tests use an in-memory SQLite database; a running SQL Server is not needed to execute those tests. To collect a Cobertura coverage file:
+
+```bash
+dotnet test EMall.Tests/EMall.Tests.csproj --collect:"XPlat Code Coverage"
+```
+
+## Configuration reference
 
 | Key | Purpose |
 | --- | --- |
-| `ConnectionStrings:DefaultConnection` | SQL Server connection |
-| `AdminProfile:Email` / `AdminProfile:Password` | Account granted the `Administrator` role at startup |
-| `DemoUsers:InitialPassword` | Password for the seeded demo accounts |
-| `DefinedHeaders:X-Developer` | Value of the `X-Developer` response header |
-| `Identity:Password:*` | Password length and complexity rules |
-| `Identity:Lockout:*` | Lockout threshold and duration |
-| `Identity:SignIn:RequireConfirmedAccount` | Require a confirmed email to sign in |
+| `ConnectionStrings:DefaultConnection` | SQL Server connection used by the application. |
+| `AdminProfile:Email` | Email for the account assigned the `Administrator` role at startup. |
+| `AdminProfile:Password` | Password used only when the configured administrator account must be created. |
+| `DemoUsers:InitialPassword` | Password for newly created demo customer accounts. |
+| `DefinedHeaders:X-Developer` | Value of the `X-Developer` response header. |
+| `Identity:Password:*` | Password length and complexity settings. |
+| `Identity:Lockout:*` | Failed sign-in threshold and lockout duration. |
+| `Identity:SignIn:RequireConfirmedAccount` | Whether confirmed accounts are required to sign in. |
 
-## Limitations & Roadmap
+## Tests and coverage
 
-The project is under active development. The main directions:
+The current NUnit suite contains **153 tests**, covering service behavior, mapping, controllers, the product model binder, and repository behavior against SQLite in-memory. The latest local coverage collection reported:
 
-- **Cart and checkout** — the public side currently covers a category catalog; next come a product page, a cart and customer-created orders instead of seeded ones;
-- **Semantic search** — the `VECTOR(768)` column is prepared but unused, because it requires a local Ollama model; with an embedding provider, SQL Server vector queries could be enabled;
-- **Automated tests** — unit tests for the services and integration tests for the controllers are next;
-- **Database-level pagination** — product filtering currently happens in memory on the category collection; at scale the query should push down to `IQueryable`;
-- **Image processing** — thumbnail generation and WebP conversion on upload.
+- **13.75% line coverage** across all instrumented lines, including generated EF migration code and Razor-generated artifacts.
+- **75.38% line coverage** for application C# source after excluding EF migrations and generated Razor view artifacts (**2,070 / 2,746 lines** in that filtered report).
 
-## Author & License
+The latter is an analytical scope only: the repository does not currently configure those exclusions as an official coverage policy. Use the same scope as the evaluator when assessing a coverage threshold; the two percentages describe different line sets.
 
-**Tsvetelin Marinov** — student, Sofia, Bulgaria.
+## Known limitations
 
-Released under the [MIT License](LICENSE.txt). Free to use with attribution.
+- Payment methods are stored on orders, but there is no live integration with PayPal, ePay, or a bank/payment processor.
+- Product inventory and stock reservation are not implemented.
+- Catalogue filtering and pagination currently happen after the category's products are loaded; moving the query to the database would be preferable for a large catalogue.
+- The product vector field is reserved for a future semantic-search feature and is not used by the application.
+- Image thumbnails and automatic WebP conversion are not generated on upload.
 
-If you find the project useful, or want to discuss the architectural decisions, I'm happy to hear from you.
+## License and author
+
+**Tsvetelin Marinov** — Sofia, Bulgaria.
+
+Released under the [MIT License](LICENSE.txt). See the license file for the applicable terms.
