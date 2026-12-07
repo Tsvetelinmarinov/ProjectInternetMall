@@ -2,6 +2,7 @@
 using EMall.Core.Services.Interfaces;
 using EMall.Exceptions;
 using EMall.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using static EMall.Constants.WebConstants.CartItemController;
 
@@ -130,7 +131,8 @@ namespace EMall.Controllers
             });
         }
 
-        [HttpGet] 
+        [Authorize]
+        [HttpGet]
         public async Task<IActionResult> Checkout()
         {
             var ownerId = await this._cartOwnerMetadata.GetOwnerId();
@@ -144,6 +146,7 @@ namespace EMall.Controllers
             return View(new CheckoutViewModel { CartItems = cartItems });
         }
 
+        [Authorize]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> SelectPaymentMethod([FromForm] CheckoutViewModel model)

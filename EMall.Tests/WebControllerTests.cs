@@ -6,6 +6,7 @@ using EMall.Controllers;
 using EMall.ViewComponents.CartCounter;
 using EMall.Data.EntityModels;
 using EMall.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ViewComponents;
@@ -180,6 +181,16 @@ public sealed class CartControllerTests
         var result = await _controller.Checkout();
 
         Assert.That(((CheckoutViewModel)((ViewResult)result).Model!).CartItems, Has.Count.EqualTo(1));
+    }
+
+    [TestCase(nameof(CartController.Checkout))]
+    [TestCase(nameof(CartController.SelectPaymentMethod))]
+    public void CheckoutEndpoints_RequireAuthentication(string actionName)
+    {
+        var action = typeof(CartController).GetMethod(actionName);
+
+        Assert.That(action, Is.Not.Null);
+        Assert.That(action!.GetCustomAttributes(typeof(AuthorizeAttribute), inherit: false), Is.Not.Empty);
     }
 
     [Test]
