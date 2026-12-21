@@ -14,6 +14,7 @@ using EMall.PipelineFilters.ResultFilters;
 using EMall.PipelineFilters.ResultFilters.Options;
 using EMall.ViewModels.ModelBinders.Providers;
 using System.Security.Claims;
+using EMall.Common.SmtpConfiguration;
 
 namespace EMall
 {
@@ -101,6 +102,18 @@ namespace EMall
             builder.Services.AddMvc((mvcOptions) =>
             {
                 mvcOptions.Filters.Add<AsyncResultFilterForAddingXDeveloperHeader>();
+            });
+
+            // Adding the SMTP mail server options
+            builder.Services.Configure<SMTPConfiguration>((smtpConfig) =>
+            {
+                smtpConfig.Host = builder.Configuration.GetValue<string>("SMTP:Host");
+                smtpConfig.Port = builder.Configuration.GetValue<short>("SMTP:Port");
+                smtpConfig.EnableSsl = builder.Configuration.GetValue<bool>("SMTP:EnableSsl");
+                smtpConfig.FromName = builder.Configuration.GetValue<string>("SMTP:FromName");
+                smtpConfig.FromEmail = builder.Configuration.GetValue<string>("SMTP:FromEmail");
+                smtpConfig.Username = builder.Configuration.GetValue<string>("SMTP:Username");
+                smtpConfig.Password = builder.Configuration.GetValue<string>("SMTP:Password");
             });
 
             // Adding model binder for ProductViewModel for correct
