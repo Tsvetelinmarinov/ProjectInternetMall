@@ -15,6 +15,8 @@ using EMall.PipelineFilters.ResultFilters.Options;
 using EMall.ViewModels.ModelBinders.Providers;
 using System.Security.Claims;
 using EMall.Common.SmtpConfiguration;
+using Microsoft.AspNetCore.Identity.UI.Services;
+using EMall.Common.EmailSender;
 
 namespace EMall
 {
@@ -115,6 +117,9 @@ namespace EMall
                 smtpConfig.Username = builder.Configuration.GetValue<string>("SMTP:Username");
                 smtpConfig.Password = builder.Configuration.GetValue<string>("SMTP:Password");
             });
+
+            // Add IEmailSender + custom email sender
+            builder.Services.AddTransient<IEmailSender, EmailSenderX>();
 
             // Adding model binder for ProductViewModel for correct
             // binding the model from HTTP request.
