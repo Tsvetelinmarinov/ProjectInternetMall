@@ -38,6 +38,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="Common\SmtpConfiguration\" />
     <Folder Include="wwwroot\images\products\" />
   </ItemGroup>
 
