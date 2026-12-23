@@ -18,6 +18,8 @@ TechMall is a full-stack e-commerce learning project: customers can browse produ
 ## Contents
 
 - [Overview](#overview)
+- [Live demo](#live-demo)
+- [Screenshots](#screenshots)
 - [Features](#features)
 - [Architecture](#architecture)
 - [Technology](#technology)
@@ -37,6 +39,24 @@ TechMall is a full-stack e-commerce learning project: customers can browse produ
 **TechMall** (the `EMall` solution) is a Bulgarian-language online store for consumer electronics. It demonstrates a complete request path from a responsive Razor interface through MVC controllers and application services to repositories and SQL Server.
 
 The solution is organized into focused projects rather than a single web application. Entity models, service contracts, view models, and mapping profiles form explicit boundaries between persistence, business logic, and presentation. The web application uses ASP.NET Core Identity for customer accounts and role-protected administration.
+
+## Live demo
+
+- **Application:** [TechMall on Azure](https://techmall-cwc2duhpeehmc2fs.italynorth-01.azurewebsites.net)
+- **Video walkthrough:** [Watch the TechMall demo on YouTube](https://youtu.be/tWimEqj5d3I)
+
+[![Watch the TechMall video demo](https://img.youtube.com/vi/tWimEqj5d3I/hqdefault.jpg)](https://youtu.be/tWimEqj5d3I)
+
+## Screenshots
+
+![TechMall screenshot 1](readme_docs/2026-12-23-21-44-30.png)
+![TechMall screenshot 2](readme_docs/2026-12-23-21-44-39.png)
+![TechMall screenshot 3](readme_docs/2026-12-23-21-44-46.png)
+![TechMall screenshot 4](readme_docs/2026-12-23-21-44-53.png)
+![TechMall screenshot 5](readme_docs/2026-12-23-21-45-08.png)
+![TechMall screenshot 6](readme_docs/2026-12-23-21-45-20.png)
+![TechMall screenshot 7](readme_docs/2026-12-23-21-45-28.png)
+![TechMall screenshot 8](readme_docs/2026-12-23-21-45-37.png)
 
 ## Features
 
