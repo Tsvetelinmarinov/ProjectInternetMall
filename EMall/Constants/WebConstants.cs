@@ -43,6 +43,8 @@
             public const string SuccessfullyCreateRole = "Successfully created role {0}!";
             public const string NoConfiguredDeveloperNameForXDeveloper = "No configured developer name!";
             public const string InvalidEmailData = "Invalid email data! Please check the email that you send!";
+            public const string SMTPInvalidData = "Some of the SMTP server configuration values are invalid!";
+            public const string InvalidEmailCoreData = "Some of the email values are invalid!";
         }
 
         /// <summary>

@@ -23,24 +23,8 @@
                 </svg>
             </div>
 
-            @if (Model.DisplayConfirmAccountLink)
-            {
-                <h1 class="auth-title">Потвърдете профила си</h1>
-                <p class="auth-lead">Профилът ви е създаден. Остава само да го потвърдите.</p>
-
-                <p class="auth-note">
-                    В приложението още не е настроен изпращач на имейли. Вижте
-                    <a href="https://aka.ms/aspaccountconf">документацията</a>
-                    как да го конфигурирате. Обикновено този линк се изпраща по имейл.
-                </p>
-
-                <a id="confirm-link" class="btn btn-lg w-100 auth-btn" href="@Model.EmailConfirmationUrl">Потвърди профила</a>
-            }
-            else
-            {
-                <h1 class="auth-title">Проверете имейла си</h1>
-                <p class="auth-lead">Изпратихме ви линк за потвърждение. Отворете го, за да активирате профила си.</p>
-            }
+            <h1 class="auth-title">Проверете пощата си.</h1>
+            <p class="auth-lead">Изпратихме ви линк за потвърждение. Отворете го, за да активирате профила си.</p>
         </div>
 
     </div>
