@@ -27,7 +27,12 @@ public sealed class CartControllerTests
     {
         _cart = new StubCartService();
         _orders = new StubOrderService();
-        var context = new DefaultHttpContext();
+        var context = new DefaultHttpContext
+        {
+            User = new ClaimsPrincipal(new ClaimsIdentity(
+                [new Claim(ClaimTypes.Email, "customer@example.test")],
+                "test"))
+        };
         _controller = new CartController(_cart, _orders, new StubOwnerMetadata(), TestMapper.Create())
         {
             ControllerContext = new ControllerContext { HttpContext = context },
@@ -179,8 +184,13 @@ public sealed class CartControllerTests
         _cart.Items = [CartItem(2, 1, 9)];
 
         var result = await _controller.Checkout();
+        var model = (CheckoutViewModel)((ViewResult)result).Model!;
 
-        Assert.That(((CheckoutViewModel)((ViewResult)result).Model!).CartItems, Has.Count.EqualTo(1));
+        Assert.Multiple(() =>
+        {
+            Assert.That(model.CartItems, Has.Count.EqualTo(1));
+            Assert.That(model.CustomerEmail, Is.EqualTo("customer@example.test"));
+        });
     }
 
     [TestCase(nameof(CartController.Checkout))]
@@ -232,6 +242,17 @@ public sealed class CartControllerTests
             Assert.That(_controller.TempData.ContainsKey("CheckoutError"), Is.True);
             Assert.That(_orders.LastPaymentMethod, Is.EqualTo("cash"));
         });
+    }
+
+    [Test]
+    public async Task SelectPaymentMethod_UsesProfileEmailInsteadOfSubmittedEmail()
+    {
+        var checkout = Checkout("cash");
+        checkout.CustomerEmail = "someone-else@example.test";
+
+        await _controller.SelectPaymentMethod(checkout);
+
+        Assert.That(_orders.LastEmail, Is.EqualTo("customer@example.test"));
     }
 
     [TestCase(" CASH ", "cash")]

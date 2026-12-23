@@ -4,6 +4,7 @@ using EMall.Exceptions;
 using EMall.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 using static EMall.Constants.WebConstants.CartItemController;
 
 namespace EMall.Controllers
@@ -143,7 +144,17 @@ namespace EMall.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            return View(new CheckoutViewModel { CartItems = cartItems });
+            var profileEmail = this.User.FindFirstValue(ClaimTypes.Email);
+            if (string.IsNullOrWhiteSpace(profileEmail))
+            {
+                return Forbid();
+            }
+
+            return View(new CheckoutViewModel
+            {
+                CartItems = cartItems,
+                CustomerEmail = profileEmail
+            });
         }
 
         [Authorize]
@@ -151,6 +162,17 @@ namespace EMall.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> SelectPaymentMethod([FromForm] CheckoutViewModel model)
         {
+            var profileEmail = this.User.FindFirstValue(ClaimTypes.Email);
+            ModelState.Remove(nameof(model.CustomerEmail));
+            if (string.IsNullOrWhiteSpace(profileEmail))
+            {
+                ModelState.AddModelError(nameof(model.CustomerEmail), "В профила няма зададен имейл адрес.");
+            }
+            else
+            {
+                model.CustomerEmail = profileEmail.Trim();
+            }
+
             var method = model.PaymentMethod?.Trim().ToLowerInvariant();
 
             var paymentLabel = method switch

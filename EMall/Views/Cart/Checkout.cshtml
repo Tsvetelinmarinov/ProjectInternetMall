@@ -34,7 +34,8 @@
                         </div>
                         <div class="mb-3">
                             <label asp-for="CustomerEmail" class="form-label">Имейл</label>
-                            <input asp-for="CustomerEmail" class="form-control" autocomplete="email" />
+                            <input asp-for="CustomerEmail" class="form-control" autocomplete="email" readonly />
+                            <div class="form-text">Поръчката ще бъде свързана с имейла на профила ви.</div>
                             <span asp-validation-for="CustomerEmail" class="text-danger small"></span>
                         </div>
                         <div>
