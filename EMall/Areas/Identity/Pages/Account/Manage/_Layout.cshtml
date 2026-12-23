@@ -37,6 +37,7 @@
         display: grid;
         grid-template-columns: 1fr;
         max-width: 62rem;
+        min-width: 0;
         margin: 0 auto;
         background: #fff;
         color: var(--auth-text);
@@ -78,24 +79,30 @@
     }
 
     .auth-nav {
-        display: flex;
-        flex-direction: row;
-        flex-wrap: nowrap;
-        gap: .25rem;
-        overflow-x: auto;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .35rem;
+        width: 100%;
+        margin-bottom: 0;
+    }
+
+    .auth-nav .nav-item {
+        min-width: 0;
     }
 
     @@media (min-width: 768px) {
         .auth-nav {
+            display: flex;
             flex-direction: column;
             overflow: visible;
         }
     }
 
     .auth-aside .auth-nav .nav-link {
-        padding: .65rem 1rem;
+        height: 100%;
+        padding: .65rem .75rem;
         font-weight: 500;
-        white-space: nowrap;
+        overflow-wrap: anywhere;
         color: rgba(255, 255, 255, .8);
         border-radius: .75rem;
     }
@@ -124,7 +131,30 @@
 
     /* Съдържание */
     .auth-main {
+        min-width: 0;
         padding: 2rem 1.5rem;
+    }
+
+    @@media (max-width: 575.98px) {
+        .auth-shell {
+            border-radius: 1rem;
+        }
+
+        .auth-aside {
+            padding: 1rem;
+        }
+
+        .auth-main {
+            padding: 1.25rem 1rem;
+        }
+
+        .auth-title, .auth-main h3 {
+            font-size: 1.5rem;
+        }
+
+        .auth-lead {
+            margin-bottom: 1.25rem;
+        }
     }
 
     @@media (min-width: 768px) {
@@ -145,6 +175,7 @@
     }
 
     .auth-main form {
+        width: 100%;
         max-width: 28rem;
     }
 

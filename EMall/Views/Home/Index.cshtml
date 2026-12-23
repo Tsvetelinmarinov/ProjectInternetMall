@@ -396,13 +396,36 @@
             border-radius: 1.4rem;
         }
 
-        .em-chip--hide-sm {
+        .em-chip {
             display: none;
         }
 
-        .em-chip {
-            font-size: .85rem;
-            padding: .45rem .8rem;
+        .em-hero::before,
+        .em-blob,
+        .em-brand,
+        .em-brand::before,
+        .em-title .em-line > span,
+        .em-title .em-line:nth-child(2) > span,
+        .em-lead,
+        .em-cta,
+        .em-track {
+            animation: none;
+        }
+
+        .em-title .em-line > span,
+        .em-title .em-line:nth-child(2) > span {
+            transform: none;
+            opacity: 1;
+        }
+
+        .em-brand,
+        .em-lead,
+        .em-cta {
+            opacity: 1;
+        }
+
+        .em-cta {
+            transform: none;
         }
     }
 
@@ -464,8 +487,10 @@
 <script>
     (function () {
         var root = document.getElementById("emHome");
-        if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        var supportsHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+        if (!root || !supportsHover || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         var hero = root.querySelector(".em-hero");
+        if (!hero) return;
         hero.addEventListener("pointermove", function (e) {
             var r = hero.getBoundingClientRect();
             root.style.setProperty("--mx", ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
