@@ -17,6 +17,7 @@ using System.Security.Claims;
 using EMall.Common.SmtpConfiguration;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using EMall.Common.EmailSender;
+using System.Data.Common;
 
 namespace EMall
 {
@@ -259,7 +260,6 @@ namespace EMall
 
                 try
                 {
-                    dtb.Database.Migrate();
                     await AdminDashboardDataSeeder.SeedAsync(dtb); //=> If no products -> seed any.
                 }
                 catch (Exception ex)

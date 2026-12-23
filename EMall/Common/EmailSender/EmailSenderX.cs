@@ -1,8 +1,12 @@
 ﻿using EMall.Common.SmtpConfiguration;
-using EMall.Data;
-using Microsoft.AspNetCore.Identity;
+using EMall.Exceptions;
+using MailKit.Net.Smtp;
+using MailKit.Security;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.Extensions.Options;
+using MimeKit;
+using System.Diagnostics;
+using static EMall.Constants.WebConstants.Common;
 
 namespace EMall.Common.EmailSender
 {
@@ -23,10 +27,9 @@ namespace EMall.Common.EmailSender
         /// <param name="subject">The email subject.</param>
         /// <param name="htmlMessage">The HTML content of the email.</param>
         /// <returns>A task that represents the asynchronous email operation.</returns>
-        /// <exception cref="NotImplementedException">The email operation is not implemented.</exception>
-        public Task SendEmailAsync(string email, string subject, string htmlMessage)
+        public async Task SendEmailAsync(string email, string subject, string htmlMessage)
         {
-            throw new NotImplementedException();
+            
         }
     }
 }
