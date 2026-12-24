@@ -25,6 +25,9 @@ public class ConfirmEmailModel : PageModel
     /// </summary>
     [TempData]
     public string? StatusMessage { get; set; }
+
+    public bool EmailConfirmed { get; private set; }
+
     public async Task<IActionResult> OnGetAsync(string userId, string code)
     {
         if (userId == null || code == null)
@@ -40,11 +43,11 @@ public class ConfirmEmailModel : PageModel
 
         code = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(code));
         var result = await _userManager.ConfirmEmailAsync(user, code);
+        EmailConfirmed = result.Succeeded;
 
-        StatusMessage = result.Succeeded ? 
-            "Вашият имейл адрес е потвърден успешно!" 
-            : 
-            "Възникна грешка при потвърждаването на имейл адреса!";
+        StatusMessage = result.Succeeded
+            ? "Вашият имейл адрес е потвърден успешно!"
+            : "Възникна грешка при потвърждаването на имейл адреса!";
 
         return Page();
     }

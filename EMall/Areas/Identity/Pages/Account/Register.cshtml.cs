@@ -1,6 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 
+using EMall.Common.EmailSender;
 using EMall.Data;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
@@ -10,7 +11,6 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.WebUtilities;
 using System.ComponentModel.DataAnnotations;
 using System.Text;
-using System.Text.Encodings.Web;
 
 namespace EMall.Areas.Identity.Pages.Account;
 
@@ -125,10 +125,9 @@ public class RegisterModel : PageModel
                     protocol: Request.Scheme)!;
 
                 await _emailSender.SendEmailAsync(
-                    Input.Email, 
-                    "Confirm your email address",
-                    $"Моля, потвърдете профила си, " +
-                    $"като <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>кликнете тук</a>."
+                    Input.Email,
+                    "Потвърдете имейла си — TechMall",
+                    ConfirmationEmailTemplate.Create(callbackUrl)
                 );
 
                 if (_userManager.Options.SignIn.RequireConfirmedAccount)

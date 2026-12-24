@@ -4,158 +4,284 @@
     ViewData["Title"] = "Потвърждение на имейла";
 }
 
-<div class="py-4 py-md-5">
-    <div class="auth-shell">
-
-        <aside class="auth-aside">
-            <span class="auth-brand">TechMall</span>
-            <div>
-                <p class="auth-tagline">Всичко на едно място.</p>
-                <p class="auth-sub">Един профил за целия магазин.</p>
+<div class="confirmation-page py-4 py-md-5">
+    <div class="confirmation-card @(Model.EmailConfirmed ? "is-success" : "is-error")">
+        <aside class="confirmation-aside">
+            <a class="confirmation-brand" asp-area="" asp-controller="Home" asp-action="Index" aria-label="TechMall — начало">TechMall<span>.</span></a>
+            <div class="confirmation-aside-copy">
+                <span class="confirmation-kicker">ВАШИЯТ TECHMALL ПРОФИЛ</span>
+                <p class="confirmation-tagline">Всичко на едно място.</p>
+                <p class="confirmation-sub">Пазарувайте лесно и следете поръчките си от един профил.</p>
             </div>
+            <span class="confirmation-aside-note">Благодарим, че сте с нас.</span>
         </aside>
 
-        <div class="auth-main">
-            <div class="auth-icon" aria-hidden="true">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M20 6L9 17l-5-5" />
-                </svg>
+        <main class="confirmation-main">
+            <div class="confirmation-icon" aria-hidden="true">
+                @if (Model.EmailConfirmed)
+                {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 6L9 17l-5-5" />
+                    </svg>
+                }
+                else
+                {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 9v4" />
+                        <path d="M12 17h.01" />
+                        <circle cx="12" cy="12" r="10" />
+                    </svg>
+                }
             </div>
 
-            <h1 class="auth-title">@ViewData["Title"]</h1>
+            <p class="confirmation-eyebrow">@(Model.EmailConfirmed ? "ПОТВЪРЖДЕНИЕТО Е УСПЕШНО" : "НЕУСПЕШНО ПОТВЪРЖДЕНИЕ")</p>
+            <h1 class="confirmation-title">@(Model.EmailConfirmed ? "Имейлът ви е потвърден!" : "Линкът не беше потвърден")</h1>
+            <p class="confirmation-description">
+                @(Model.EmailConfirmed
+                    ? "Профилът ви вече е активен. Влезте в TechMall и продължете към любимите си продукти."
+                    : "Възможно е линкът да е изтекъл или вече да не е валиден. Можете да заявите нов линк за потвърждение.")
+            </p>
 
-            <partial name="_StatusMessage" model="Model.StatusMessage" />
-
-            <a class="btn btn-lg w-100 auth-btn" asp-area="Identity" asp-page="./Login">Към входа</a>
-        </div>
-
+            <div class="confirmation-actions">
+                @if (Model.EmailConfirmed)
+                {
+                    <a class="confirmation-button confirmation-button-primary" asp-area="Identity" asp-page="./Login">Влезте в профила</a>
+                }
+                else
+                {
+                    <a class="confirmation-button confirmation-button-primary" asp-area="Identity" asp-page="./ResendEmailConfirmation">Изпратете нов линк</a>
+                }
+                <a class="confirmation-button confirmation-button-secondary" asp-area="" asp-controller="Home" asp-action="Index">Към магазина</a>
+            </div>
+        </main>
     </div>
 </div>
 
 <style>
-    .auth-shell {
-        --auth-deep: #0e3b43;
-        --auth-deep-2: #17606c;
-        --auth-accent: #f5b544;
-        --auth-accent-hover: #e9a52d;
-        --auth-text: #17262b;
-        --auth-muted: #5e6f74;
-        --auth-line: #d3dde0;
+    .confirmation-card {
+        --confirmation-deep: #0e3b43;
+        --confirmation-deep-light: #17606c;
+        --confirmation-accent: #f5b544;
+        --confirmation-text: #17262b;
+        --confirmation-muted: #607278;
+        --confirmation-line: #e1e9eb;
         display: grid;
         grid-template-columns: 1fr;
-        max-width: 56rem;
+        max-width: 60rem;
         margin: 0 auto;
-        background: #fff;
-        color: var(--auth-text);
-        border: 1px solid var(--auth-line);
-        border-radius: 1.25rem;
         overflow: hidden;
-        box-shadow: 0 1.5rem 3rem -1.5rem rgba(14, 59, 67, .35);
+        color: var(--confirmation-text);
+        background: #fff;
+        border: 1px solid var(--confirmation-line);
+        border-radius: 1.5rem;
+        box-shadow: 0 1.75rem 4rem -2rem rgba(14, 59, 67, .38);
     }
 
     @@media (min-width: 768px) {
-        .auth-shell {
-            grid-template-columns: 5fr 6fr;
+        .confirmation-card {
+            grid-template-columns: .85fr 1.15fr;
         }
     }
 
-    .auth-aside {
+    .confirmation-aside {
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        gap: 1.25rem;
-        padding: 1.75rem 2rem;
+        gap: 2rem;
+        min-height: 15rem;
+        padding: 1.75rem;
         color: #fff;
-        background: radial-gradient(circle at 100% 100%, var(--auth-deep-2) 0 9rem, transparent 9.05rem), radial-gradient(circle at 100% 100%, rgba(255, 255, 255, .07) 0 15rem, transparent 15.05rem), var(--auth-deep);
+        background: radial-gradient(circle at 100% 100%, rgba(80, 157, 165, .48) 0 7rem, transparent 7.05rem), linear-gradient(145deg, var(--confirmation-deep), #124b55 70%, var(--confirmation-deep-light));
     }
 
     @@media (min-width: 768px) {
-        .auth-aside {
-            gap: 2.5rem;
-            padding: 3rem;
-            min-height: 28rem;
-        }
-
-        .auth-sub {
-            display: block;
+        .confirmation-aside {
+            min-height: 32rem;
+            padding: 2.5rem;
         }
     }
 
-    .auth-brand {
-        font-size: 1.25rem;
+    .confirmation-brand {
+        width: fit-content;
+        color: #fff;
+        font-size: 1.45rem;
+        font-weight: 850;
+        letter-spacing: -.04em;
+        text-decoration: none;
+    }
+
+    .confirmation-brand span {
+        color: var(--confirmation-accent);
+    }
+
+    .confirmation-kicker,
+    .confirmation-eyebrow {
+        font-size: .72rem;
         font-weight: 800;
-        letter-spacing: -.01em;
+        letter-spacing: .12em;
     }
 
-    .auth-tagline {
-        margin: 0;
+    .confirmation-kicker {
+        color: rgba(255, 255, 255, .72);
+    }
+
+    .confirmation-tagline {
         max-width: 9em;
-        font-size: clamp(1.75rem, 4vw, 2.6rem);
+        margin: .85rem 0 0;
+        font-size: clamp(1.9rem, 4vw, 2.7rem);
         font-weight: 800;
-        line-height: 1.1;
+        line-height: 1.08;
         text-wrap: balance;
     }
 
-    .auth-sub {
-        display: none;
+    .confirmation-sub {
+        max-width: 19rem;
         margin: 1rem 0 0;
-        color: rgba(255, 255, 255, .75);
+        color: rgba(255, 255, 255, .78);
+        line-height: 1.6;
     }
 
-    .auth-main {
+    .confirmation-aside-note {
+        color: rgba(255, 255, 255, .65);
+        font-size: .9rem;
+    }
+
+    .confirmation-main {
         display: flex;
         flex-direction: column;
+        align-items: flex-start;
         justify-content: center;
         padding: 2rem 1.5rem;
     }
 
     @@media (min-width: 768px) {
-        .auth-main {
-            padding: 3rem;
+        .confirmation-main {
+            padding: 3.5rem;
         }
     }
 
-    .auth-icon {
-        display: flex;
+    .confirmation-icon {
+        display: grid;
+        width: 4rem;
+        height: 4rem;
+        margin-bottom: 1.5rem;
+        place-items: center;
+        border-radius: 1.25rem;
+    }
+
+    .confirmation-icon svg {
+        width: 2rem;
+        height: 2rem;
+    }
+
+    .is-success .confirmation-icon {
+        color: #087b56;
+        background: #e6f5ee;
+        box-shadow: inset 0 0 0 1px #c8ead9;
+    }
+
+    .is-error .confirmation-icon {
+        color: #ad3b2b;
+        background: #fff0ed;
+        box-shadow: inset 0 0 0 1px #f4d4cd;
+    }
+
+    .confirmation-eyebrow {
+        margin: 0 0 .65rem;
+        color: var(--confirmation-deep-light);
+    }
+
+    .is-error .confirmation-eyebrow {
+        color: #ad3b2b;
+    }
+
+    .confirmation-title {
+        margin: 0;
+        font-size: clamp(1.65rem, 4vw, 2.15rem);
+        font-weight: 800;
+        line-height: 1.15;
+        letter-spacing: -.035em;
+        text-wrap: balance;
+    }
+
+    .confirmation-description {
+        margin: 1rem 0 0;
+        color: var(--confirmation-muted);
+        line-height: 1.65;
+    }
+
+    .confirmation-message {
+        margin: 1.25rem 0 0;
+        color: var(--confirmation-muted);
+        font-size: .9rem;
+    }
+
+    .confirmation-actions {
+        display: grid;
+        width: 100%;
+        gap: .75rem;
+        margin-top: 1.75rem;
+    }
+
+    @@media (min-width: 480px) {
+        .confirmation-actions {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    .confirmation-button {
+        display: inline-flex;
+        min-height: 3.25rem;
         align-items: center;
         justify-content: center;
-        width: 3.5rem;
-        height: 3.5rem;
-        margin-bottom: 1.25rem;
-        color: var(--auth-deep-2);
-        background: #e6f1f3;
-        border-radius: 1rem;
+        padding: .8rem 1rem;
+        border: 1px solid transparent;
+        border-radius: .8rem;
+        font-weight: 750;
+        text-align: center;
+        text-decoration: none;
+        transition: background-color .18s ease, border-color .18s ease, transform .18s ease;
     }
 
-    .auth-title {
-        margin: 0 0 1rem;
-        font-size: 1.75rem;
-        font-weight: 700;
+    .confirmation-button:hover {
+        transform: translateY(-1px);
     }
 
-    .auth-main .alert {
-        margin-bottom: 1.5rem;
-        border: 0;
-        border-radius: .75rem;
+    .confirmation-button:focus-visible,
+    .confirmation-brand:focus-visible {
+        outline: 3px solid var(--confirmation-accent);
+        outline-offset: 3px;
     }
 
-    .auth-shell .auth-btn {
-        padding: .9rem 1rem;
-        font-weight: 700;
-        color: #3a2a00;
-        background-color: var(--auth-accent);
-        border: 0;
-        border-radius: .75rem;
+    .confirmation-button-primary {
+        color: #342600;
+        background: var(--confirmation-accent);
     }
 
-        .auth-shell .auth-btn:hover,
-        .auth-shell .auth-btn:active {
-            color: #3a2a00;
-            background-color: var(--auth-accent-hover);
+    .confirmation-button-primary:hover {
+        color: #342600;
+        background: #e9a52d;
+    }
+
+    .confirmation-button-secondary {
+        color: var(--confirmation-deep);
+        background: #fff;
+        border-color: var(--confirmation-line);
+    }
+
+    .confirmation-button-secondary:hover {
+        color: var(--confirmation-deep);
+        background: #f4f8f8;
+        border-color: #bdcdd0;
+    }
+
+    @@media (prefers-reduced-motion: reduce) {
+        .confirmation-button {
+            transition: none;
         }
 
-        .auth-shell .auth-btn:focus-visible {
-            outline: 3px solid var(--auth-deep-2);
-            outline-offset: 2px;
+        .confirmation-button:hover {
+            transform: none;
         }
+    }
 </style>
