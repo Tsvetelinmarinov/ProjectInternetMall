@@ -63,15 +63,22 @@ else
                                 <span class="text-muted small d-block">Цена</span>
                                 <span class="product-price fw-bolder text-dark">@product.Price.ToString("F2") <small class="fs-6 fw-semibold text-primary">лв.</small></span>
                             </div>
-                            <span class="text-success small fw-medium"><i class="bi bi-check-circle-fill me-1" aria-hidden="true"></i>В наличност</span>
+                            @if (product.StockQuantity > 0)
+                            {
+                                <span class="text-success small fw-medium"><i class="bi bi-check-circle-fill me-1" aria-hidden="true"></i>Налични: @product.StockQuantity бр.</span>
+                            }
+                            else
+                            {
+                                <span class="text-danger small fw-medium">Изчерпан</span>
+                            }
                         </div>
 
                         <div class="product-actions">
                             <a asp-controller="Products" asp-action="Details" asp-route-productId="@product.ProductId" class="btn btn-view" title="Преглед на продукта">
                                 <i class="bi bi-eye" aria-hidden="true"></i><span>Преглед</span>
                             </a>
-                            <button type="button" class="btn btn-add-cart fw-semibold" data-product-id="@product.ProductId" data-product-name="@product.ProductName" aria-label="Добави @product.ProductName в количката" onclick="addToCart(this)">
-                                <i class="bi bi-cart-plus btn-icon" aria-hidden="true"></i><span class="btn-text">Добави</span>
+                            <button type="button" class="btn btn-add-cart fw-semibold" data-product-id="@product.ProductId" data-product-name="@product.ProductName" aria-label="Добави @product.ProductName в количката" disabled="@(product.StockQuantity <= 0)" onclick="addToCart(this)">
+                                <i class="bi bi-cart-plus btn-icon" aria-hidden="true"></i><span class="btn-text">@(product.StockQuantity > 0 ? "Добави" : "Изчерпан")</span>
                             </button>
                         </div>
                     </div>

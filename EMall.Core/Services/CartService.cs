@@ -58,7 +58,7 @@ namespace EMall.Core.Services
         /// <param name="productId">The identifier of the product.</param>
         /// <param name="quantity">The quantity of the product to add.</param>
         /// <returns>A task that represents the asynchronous add operation.</returns>
-        public async Task AddAsync(string ownerId, int productId, int quantity)
+        public async Task<bool> AddAsync(string ownerId, int productId, int quantity)
         {
             if (ownerId is null)
             {
@@ -75,7 +75,7 @@ namespace EMall.Core.Services
                 throw new ServiceException(InvalidQuantity);
             }
 
-            await this._cartRepository.AddAsync(ownerId, productId, quantity);
+            return await this._cartRepository.AddAsync(ownerId, productId, quantity);
         }
 
         /// <summary>
@@ -106,7 +106,7 @@ namespace EMall.Core.Services
         /// <param name="productId">The identifier of the product.</param>
         /// <param name="quantity">The new product quantity.</param>
         /// <returns>A task that represents the asynchronous update operation.</returns>
-        public async Task UpdateQuantityAsync(string ownerId, int productId, int quantity)
+        public async Task<bool> UpdateQuantityAsync(string ownerId, int productId, int quantity)
         {
             if (ownerId is null)
             {
@@ -123,7 +123,7 @@ namespace EMall.Core.Services
                 throw new ServiceException(InvalidQuantity);
             }
 
-            await this._cartRepository.UpdateQuantityAsync(ownerId, productId, quantity);
+            return await this._cartRepository.UpdateQuantityAsync(ownerId, productId, quantity);
         }
 
         /// <summary>

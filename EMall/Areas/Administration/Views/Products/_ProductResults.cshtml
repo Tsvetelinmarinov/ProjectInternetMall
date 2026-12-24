@@ -72,7 +72,10 @@ else
                                 ? product.Description[..100] + "..."
                                 : product.Description)
                         </p>
-                        <p class="fw-bold fs-5 mb-0">@product.Price.ToString("C2")</p>
+                        <p class="fw-bold fs-5 mb-1">@product.Price.ToString("C2")</p>
+                        <p class="small mb-0 @(product.StockQuantity > 0 ? "text-success" : "text-danger")">
+                            @(product.StockQuantity > 0 ? $"Налични: {product.StockQuantity} бр." : "Изчерпан")
+                        </p>
                     </div>
 
                     <div class="card-footer bg-white border-top-0 pb-3">

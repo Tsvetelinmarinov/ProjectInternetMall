@@ -12,6 +12,7 @@ namespace EMall.Core.ServiceModels
         public string? Description { get; set; }
         public IEnumerable<ProductClaimServiceModel> Claims { get; set; } = [];
         public double Price { get; set; }
+        public int StockQuantity { get; set; }
         public IEnumerable<string> ImageUrls { get; set; } = [];
         public CategoryServiceModel? Category { get; set; }
     }

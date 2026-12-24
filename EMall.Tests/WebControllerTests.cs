@@ -83,6 +83,18 @@ public sealed class CartControllerTests
     }
 
     [Test]
+    public async Task AddAsync_InsufficientStock_ReturnsConflictWithMessage()
+    {
+        _cart.AddResult = false;
+
+        var result = await _controller.AddAsync(12);
+
+        Assert.That(result, Is.TypeOf<ConflictObjectResult>());
+        Assert.That(ReadProperty(((ConflictObjectResult)result).Value!, "message"),
+            Is.EqualTo("Няма достатъчно налични бройки от този продукт."));
+    }
+
+    [Test]
     public async Task UpdateQuantity_InvalidIdOrQuantity_ReturnsBadRequest()
     {
         var invalidIdResult = await _controller.UpdateQuantity(0, 1);
@@ -103,6 +115,17 @@ public sealed class CartControllerTests
 
         Assert.That(result, Is.TypeOf<RedirectToActionResult>());
         Assert.That(((RedirectToActionResult)result).ActionName, Is.EqualTo("Index"));
+    }
+
+    [Test]
+    public async Task UpdateQuantity_AjaxStockLimit_ReturnsConflict()
+    {
+        _controller.Request.Headers.XRequestedWith = "XMLHttpRequest";
+        _cart.UpdateResult = false;
+
+        var result = await _controller.UpdateQuantity(5, 4);
+
+        Assert.That(result, Is.TypeOf<ConflictObjectResult>());
     }
 
     [Test]
@@ -176,6 +199,23 @@ public sealed class CartControllerTests
         var result = await _controller.Checkout();
 
         Assert.That(((RedirectToActionResult)result).ActionName, Is.EqualTo("Index"));
+    }
+
+    [Test]
+    public async Task Checkout_InsufficientStock_RedirectsToCartWithMessage()
+    {
+        var item = CartItem(2, 2, 9);
+        item.Product!.StockQuantity = 1;
+        _cart.Items = [item];
+
+        var result = await _controller.Checkout();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(result, Is.TypeOf<RedirectToActionResult>());
+            Assert.That(((RedirectToActionResult)result).ActionName, Is.EqualTo("Index"));
+            Assert.That(_controller.TempData["CheckoutError"], Does.Contain("надвишава текущата наличност"));
+        });
     }
 
     [Test]
@@ -312,7 +352,7 @@ public sealed class CartControllerTests
         OwnerId = OwnerId,
         ProductId = productId,
         Quantity = quantity,
-        Product = new Product { ProductId = productId, ProductName = $"Product {productId}", Price = price }
+        Product = new Product { ProductId = productId, ProductName = $"Product {productId}", Price = price, StockQuantity = 10 }
     };
 
     private static object? ReadProperty(object source, string name) => source.GetType().GetProperty(name)!.GetValue(source);
@@ -326,6 +366,8 @@ public sealed class CartControllerTests
         public int AddCalls { get; private set; }
         public int UpdateCalls { get; private set; }
         public int RemoveCalls { get; private set; }
+        public bool AddResult { get; set; } = true;
+        public bool UpdateResult { get; set; } = true;
 
         public Task<IEnumerable<CartItemServiceModel>> GetAllAsync(string ownerId)
         {
@@ -333,22 +375,22 @@ public sealed class CartControllerTests
             return Task.FromResult(Items);
         }
 
-        public Task AddAsync(string ownerId, int productId, int quantity)
+        public Task<bool> AddAsync(string ownerId, int productId, int quantity)
         {
             LastOwnerId = ownerId;
             LastProductId = productId;
             LastQuantity = quantity;
             AddCalls++;
-            return Task.CompletedTask;
+            return Task.FromResult(AddResult);
         }
 
-        public Task UpdateQuantityAsync(string ownerId, int productId, int quantity)
+        public Task<bool> UpdateQuantityAsync(string ownerId, int productId, int quantity)
         {
             LastOwnerId = ownerId;
             LastProductId = productId;
             LastQuantity = quantity;
             UpdateCalls++;
-            return Task.CompletedTask;
+            return Task.FromResult(UpdateResult);
         }
 
         public Task RemoveAsync(string ownerId, int productId)
@@ -538,9 +580,9 @@ public sealed class CatalogAndHomeControllerTests
             return Task.FromResult(Items);
         }
 
-        public Task AddAsync(string ownerId, int productId, int quantity) => Task.CompletedTask;
+        public Task<bool> AddAsync(string ownerId, int productId, int quantity) => Task.FromResult(true);
         public Task RemoveAsync(string ownerId, int productId) => Task.CompletedTask;
-        public Task UpdateQuantityAsync(string ownerId, int productId, int quantity) => Task.CompletedTask;
+        public Task<bool> UpdateQuantityAsync(string ownerId, int productId, int quantity) => Task.FromResult(true);
         public Task ClearAsync(string ownerId) => Task.CompletedTask;
         public Task MergeAsync(string guestId, string loggedInUserId) => Task.CompletedTask;
     }

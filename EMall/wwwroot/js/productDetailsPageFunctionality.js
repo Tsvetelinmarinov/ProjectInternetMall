@@ -56,7 +56,8 @@
             });
 
             if (!response.ok) {
-                throw new Error(`Неуспешно добавяне в количката (${response.status}).`);
+                const result = await response.json();
+                throw new Error(result.message || `Неуспешно добавяне в количката (${response.status}).`);
             }
 
             addButton.innerHTML = '<i class="bi bi-check2" aria-hidden="true"></i><span>Добавено в количката</span>';
@@ -68,7 +69,9 @@
             console.error(error);
             addButton.innerHTML = originalContent;
             addButton.disabled = false;
-            actionMessage.textContent = 'Не успяхме да добавим продукта. Опитайте отново.';
+            actionMessage.textContent = error instanceof Error
+                ? error.message
+                : 'Не успяхме да добавим продукта. Опитайте отново.';
             actionMessage.className = 'cart-action-message is-error';
             actionMessage.hidden = false;
         }

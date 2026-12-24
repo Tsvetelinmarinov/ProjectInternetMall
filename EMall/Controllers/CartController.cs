@@ -57,7 +57,11 @@ namespace EMall.Controllers
             }
 
             var ownerId = await this._cartOwnerMetadata.GetOwnerId();
-            await this._cartService.AddAsync(ownerId, productId, 1);
+            var added = await this._cartService.AddAsync(ownerId, productId, 1);
+            if (!added)
+            {
+                return Conflict(new { message = "Няма достатъчно налични бройки от този продукт." });
+            }
 
             return Ok(new { success = true });
         }
@@ -77,7 +81,18 @@ namespace EMall.Controllers
             }
 
             var ownerId = await this._cartOwnerMetadata.GetOwnerId();
-            await this._cartService.UpdateQuantityAsync(ownerId, productId, quantity);
+            var updated = await this._cartService.UpdateQuantityAsync(ownerId, productId, quantity);
+            if (!updated)
+            {
+                const string message = "Избраното количество надвишава наличността на продукта.";
+                if (this.IsAjaxRequest)
+                {
+                    return Conflict(new { message });
+                }
+
+                this.TempData["CheckoutError"] = message;
+                return RedirectToAction(nameof(Index));
+            }
 
             if (this.IsAjaxRequest is false)
             {
@@ -141,6 +156,12 @@ namespace EMall.Controllers
 
             if (cartItems.Count == 0)
             {
+                return RedirectToAction(nameof(Index));
+            }
+
+            if (cartItems.Any(item => item.Product is null || item.Product.StockQuantity < item.Quantity))
+            {
+                this.TempData["CheckoutError"] = "Количеството в количката надвишава текущата наличност. Провери и коригирай количката.";
                 return RedirectToAction(nameof(Index));
             }
 
@@ -213,8 +234,8 @@ namespace EMall.Controllers
 
             if (orderId is null)
             {
-                this.TempData["CheckoutError"] 
-                    = "Поръчката не е създадена. Количката е празна или съдържа недостъпен продукт.";
+                this.TempData["CheckoutError"]
+                    = "Поръчката не е създадена. Проверете наличността и количествата в количката.";
 
                 return RedirectToAction(nameof(Index));
             }

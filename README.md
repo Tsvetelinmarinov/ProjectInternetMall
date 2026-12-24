@@ -65,7 +65,7 @@ The solution is organized into focused projects rather than a single web applica
 | Capability | What it does |
 | --- | --- |
 | Home and category catalogue | Browse six seeded categories: laptops, smartphones, gaming, audio, smart home, and accessories. |
-| Product listing | Search product names and descriptions, sort by name or price, and navigate paginated results. |
+| Product listing | Search product names and descriptions, sort by name or price, navigate paginated results, and view live stock availability. |
 | Product details | View product descriptions, an ordered image gallery, and specification claims. |
 | Responsive product cards | Modern cards with subtle pointer interaction and reduced-motion support. |
 | Localization | Supports Bulgarian (`bg-BG`) and English (`en-EN`) request cultures. |
@@ -95,7 +95,7 @@ Supported payment selections are cash on delivery, bank transfer, ePay, and PayP
 | --- | --- |
 | Dashboard | Product, order, and user totals; pending order count; revenue summed from order totals; category distribution; latest orders. |
 | Products | Browse by category, search by product name or description, sort by name or price, and paginate results. |
-| Product editor | Create and update products with a category, eight specification claims, and a five-image gallery. |
+| Product editor | Create and update products with a category, stock quantity, eight specification claims, and a five-image gallery. |
 | Image lifecycle | Validate uploads, store generated file names, replace galleries on edit, and clean up files when appropriate. |
 | Orders | Sort and inspect orders; update order status and shipping address. |
 | AJAX catalogue | Search/sort results update without a full page reload; stale requests are cancelled by the browser client. |
@@ -362,7 +362,7 @@ The latter is an analytical scope only: the repository does not currently config
 ## Known limitations
 
 - Payment methods are stored on orders, but there is no live integration with PayPal, ePay, or a bank/payment processor.
-- Product inventory and stock reservation are not implemented.
+- Cart items do not reserve stock; inventory is checked and deducted when an order is placed. Cancelled orders require inventory to be adjusted by an administrator.
 - Catalogue filtering and pagination currently happen after the category's products are loaded; moving the query to the database would be preferable for a large catalogue.
 - The product vector field is reserved for a future semantic-search feature and is not used by the application.
 - Image thumbnails and automatic WebP conversion are not generated on upload.

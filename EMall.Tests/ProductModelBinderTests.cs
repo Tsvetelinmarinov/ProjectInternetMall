@@ -26,6 +26,7 @@ public sealed class ProductModelBinderTests
             Assert.That(model.ProductName, Is.EqualTo("Desk lamp"));
             Assert.That(model.Description, Is.EqualTo("Adjustable lamp"));
             Assert.That(model.Price, Is.EqualTo(24.5));
+            Assert.That(model.StockQuantity, Is.EqualTo(12));
             Assert.That(model.Category.CategoryName, Is.EqualTo("Lighting"));
             Assert.That(model.Claims.Count(), Is.EqualTo(8));
             Assert.That(model.Claims.First().ClaimName, Is.EqualTo("Feature 0"));
@@ -93,6 +94,7 @@ public sealed class ProductModelBinderTests
             ["ProductName"] = "Desk lamp",
             ["Description"] = "Adjustable lamp",
             ["Price"] = "24.5",
+            ["StockQuantity"] = "12",
             ["Category.CategoryName"] = "Lighting"
         };
 

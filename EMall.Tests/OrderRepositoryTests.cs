@@ -79,6 +79,14 @@ public sealed class OrderRepositoryTests
             .Include(order => order.OrderProducts)
             .SingleAsync(order => order.OrderId == orderId);
         var remainingCart = await _database.Context.CartItems.ToListAsync();
+        var firstStock = await _database.Context.Products
+            .Where(product => product.ProductId == firstProduct.ProductId)
+            .Select(product => product.StockQuantity)
+            .SingleAsync();
+        var secondStock = await _database.Context.Products
+            .Where(product => product.ProductId == secondProduct.ProductId)
+            .Select(product => product.StockQuantity)
+            .SingleAsync();
         Assert.Multiple(() =>
         {
             Assert.That(orderId, Is.GreaterThan(0));
@@ -89,8 +97,37 @@ public sealed class OrderRepositoryTests
             Assert.That(savedOrder.Status, Is.EqualTo("Processing"));
             Assert.That(savedOrder.TotalPrice, Is.EqualTo(34m));
             Assert.That(savedOrder.OrderProducts, Has.Count.EqualTo(2));
+            Assert.That(firstStock, Is.EqualTo(18));
+            Assert.That(secondStock, Is.EqualTo(17));
             Assert.That(remainingCart, Has.Count.EqualTo(1));
             Assert.That(remainingCart.Single().OwnerId, Is.EqualTo("another-cart"));
+        });
+    }
+
+    [Test]
+    public async Task CreateFromCartAsync_InsufficientStock_DoesNotCreateOrderOrClearCart()
+    {
+        var product = await AddProductAsync("Insufficient stock", 10);
+        product.StockQuantity = 1;
+        _database.Context.CartItems.Add(new CartItem
+        {
+            OwnerId = "stock-cart",
+            ProductId = product.ProductId,
+            Product = product,
+            Quantity = 2
+        });
+        await _database.Context.SaveChangesAsync();
+        _database.Context.ChangeTracker.Clear();
+
+        var orderId = await _repository.CreateFromCartAsync(
+            "stock-cart", "Stock Customer", "stock@example.test", "42 Test Street", "cash");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(orderId, Is.Null);
+            Assert.That(_database.Context.Orders.Any(order => order.CustomerEmail == "stock@example.test"), Is.False);
+            Assert.That(_database.Context.CartItems.Single(item => item.OwnerId == "stock-cart").Quantity, Is.EqualTo(2));
+            Assert.That(_database.Context.Products.Single(item => item.ProductId == product.ProductId).StockQuantity, Is.EqualTo(1));
         });
     }
 
@@ -156,6 +193,7 @@ public sealed class OrderRepositoryTests
         {
             ProductName = name,
             Price = price,
+            StockQuantity = 20,
             Category = new Category
             {
                 CategoryName = $"{name} category",

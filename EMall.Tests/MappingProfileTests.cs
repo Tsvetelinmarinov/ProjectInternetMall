@@ -15,6 +15,7 @@ public sealed class MappingProfileTests
         {
             ProductId = 3,
             ProductName = "Laptop",
+            StockQuantity = 7,
             Images =
             [
                 new ProductImage { ImageUrl = "/second.jpg", DisplayOrder = 2 },
@@ -24,7 +25,11 @@ public sealed class MappingProfileTests
 
         var model = mapper.Map<ProductServiceModel>(product);
 
-        Assert.That(model.ImageUrls, Is.EqualTo(new[] { "/first.jpg", "/second.jpg" }));
+        Assert.Multiple(() =>
+        {
+            Assert.That(model.ImageUrls, Is.EqualTo(new[] { "/first.jpg", "/second.jpg" }));
+            Assert.That(model.StockQuantity, Is.EqualTo(7));
+        });
     }
 
     [Test]
@@ -34,18 +39,24 @@ public sealed class MappingProfileTests
         var model = new ProductServiceModel
         {
             ProductName = "Laptop",
+            StockQuantity = 9,
             ImageUrls = ["/first.jpg", "/second.jpg"]
         };
 
         var product = mapper.Map<Product>(model);
 
-        Assert.That(product.Images.OrderBy(image => image.DisplayOrder)
-            .Select(image => new { image.ImageUrl, image.DisplayOrder }),
-            Is.EqualTo(new[]
-            {
-                new { ImageUrl = "/first.jpg", DisplayOrder = 1 },
-                new { ImageUrl = "/second.jpg", DisplayOrder = 2 }
-            }));
+        Assert.Multiple(() =>
+        {
+            Assert.That(product.StockQuantity, Is.EqualTo(9));
+            Assert.That(
+                product.Images.OrderBy(image => image.DisplayOrder)
+                    .Select(image => new { image.ImageUrl, image.DisplayOrder }),
+                Is.EqualTo(new[]
+                {
+                    new { ImageUrl = "/first.jpg", DisplayOrder = 1 },
+                    new { ImageUrl = "/second.jpg", DisplayOrder = 2 }
+                }));
+        });
     }
 
     [Test]

@@ -157,6 +157,7 @@ public sealed class AdminProductsControllerTests
         Assert.Multiple(() =>
         {
             Assert.That(model.ProductName, Is.EqualTo("Desk"));
+            Assert.That(model.StockQuantity, Is.EqualTo(6));
             Assert.That(model.Category.CategoryName, Is.EqualTo("Office"));
             Assert.That(model.ImageUrls, Is.EqualTo(new[] { "/desk.jpg" }));
             Assert.That(((IEnumerable<SelectListItem>)_controller.ViewBag.Categories).Single().Text, Is.EqualTo("Office"));
@@ -228,6 +229,7 @@ public sealed class AdminProductsControllerTests
             Assert.That(_products.UpdateCalls, Is.EqualTo(1));
             Assert.That(_products.LastReplaceImages, Is.False);
             Assert.That(_products.LastUpdatedProduct!.ImageUrls, Is.EqualTo(new[] { "/desk.jpg" }));
+            Assert.That(_products.LastUpdatedProduct.StockQuantity, Is.EqualTo(11));
             Assert.That(_controller.TempData.ContainsKey("ProductUpdateSuccess"), Is.True);
         });
     }
@@ -265,6 +267,7 @@ public sealed class AdminProductsControllerTests
         ProductName = name,
         Description = "Office desk",
         Price = price,
+        StockQuantity = 6,
         ImageUrls = ["/desk.jpg"],
         Claims = [new ProductClaimServiceModel { ClaimName = "Material", ClaimValue = "Wood" }],
         Category = new CategoryServiceModel
@@ -283,6 +286,7 @@ public sealed class AdminProductsControllerTests
         ProductName = "Updated desk",
         Description = "Updated description",
         Price = 30,
+        StockQuantity = 11,
         ImageUrls = ["/desk.jpg"],
         Claims = [new ProductClaimViewModel { ClaimName = "Material", ClaimValue = "Metal" }],
         Category = new CategoryViewModel { CategoryId = 1, CategoryName = "Office" }

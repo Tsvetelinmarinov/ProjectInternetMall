@@ -26,7 +26,7 @@ namespace EMall.Data.Repositories.Interfaces
         /// <param name="productId">The identifier of the product.</param>
         /// <param name="quantity">The quantity of the product to add.</param>
         /// <returns>A task that represents the asynchronous add operation.</returns>
-        Task AddAsync(string ownerId, int productId, int quantity);
+        Task<bool> AddAsync(string ownerId, int productId, int quantity);
 
         /// <summary>
         /// Removes a product from an owner's cart.
@@ -43,7 +43,7 @@ namespace EMall.Data.Repositories.Interfaces
         /// <param name="productId">The identifier of the product.</param>
         /// <param name="quantity">The new product quantity.</param>
         /// <returns>A task that represents the asynchronous update operation.</returns>
-        Task UpdateQuantityAsync(string ownerId, int productId, int quantity);
+        Task<bool> UpdateQuantityAsync(string ownerId, int productId, int quantity);
 
         /// <summary>
         /// Clears all items associated with the specified owner.

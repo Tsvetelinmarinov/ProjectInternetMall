@@ -260,16 +260,13 @@ namespace EMall
 
                 try
                 {
-                    await AdminDashboardDataSeeder.SeedAsync(dtb); //=> If no products -> seed any.
+                    await dtb.Database.MigrateAsync();
+                    await AdminDashboardDataSeeder.SeedAsync(dtb);
                 }
                 catch (Exception ex)
                 {
-                    // If something happen while migrating, atleast write it to the console,
-                    // because the application will still attempt to migrate, so we should know from the beginning.
                     Console.WriteLine(UnableToMigrateOnStartUp, ex.Message, ex.StackTrace);
-                    
-                    return; //=> Because, if we do not migrate, table AspNetRoles will not exist,
-                           //=> so the code bellow will throw some type of Exception.
+                    throw;
                 }
             }
 

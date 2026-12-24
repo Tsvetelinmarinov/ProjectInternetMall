@@ -43,6 +43,12 @@
                             </div>
 
                             <div class="col-md-6">
+                                <label asp-for="StockQuantity" class="form-label fw-semibold text-muted">Наличност (бр.)</label>
+                                <input asp-for="StockQuantity" type="number" class="form-control" min="0" required value="@(Model?.StockQuantity ?? 0)" />
+                                <span asp-validation-for="StockQuantity" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
                                 <label for="Category_CategoryName" class="form-label fw-semibold text-muted">Категория</label>
                                 <select id="Category_CategoryName" name="Category.CategoryName" class="form-select" required>
                                     <option value="">Избери категория</option>

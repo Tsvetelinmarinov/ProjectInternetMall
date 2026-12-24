@@ -34,7 +34,17 @@ namespace EMall.ViewModels.ModelBinders
             string description = productData.RawDescription;
             string categoryName = productData.RawCategoryName;
             bool successfullParsingOfPrice = double.TryParse(productData.RawPrice, out double price);
-            
+            var rawStockQuantity = valueProvider.GetValue("StockQuantity").FirstValue;
+            bool successfulParsingOfStock = int.TryParse(rawStockQuantity, out int stockQuantity);
+
+            if (!successfulParsingOfStock || stockQuantity < 0)
+            {
+                bindingContext.ModelState.TryAddModelError(
+                    "StockQuantity",
+                    "Въведи валидно неотрицателно количество."
+                );
+            }
+
             if (successfullParsingOfPrice is false)
             {
                 bool successErrorAdding = bindingContext.ModelState.TryAddModelError(
@@ -53,6 +63,7 @@ namespace EMall.ViewModels.ModelBinders
             {
                 ProductName = name,
                 Price = price,
+                StockQuantity = stockQuantity,
                 Description = description,
                 Category = new() //=> Data for here will be retrieved from the
                 {                             //=> database in the controller, not here ..

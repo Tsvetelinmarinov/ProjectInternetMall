@@ -72,6 +72,46 @@ public sealed class CartRepositoryTests
     }
 
     [Test]
+    public async Task AddAsync_QuantityExceedingStock_ReturnsFalseAndLeavesCartUnchanged()
+    {
+        var product = await AddProductAsync("Limited product", 10);
+        product.StockQuantity = 3;
+        await _database.Context.SaveChangesAsync();
+
+        var firstAdd = await _repository.AddAsync("alice", product.ProductId, 2);
+        var secondAdd = await _repository.AddAsync("alice", product.ProductId, 2);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(firstAdd, Is.True);
+            Assert.That(secondAdd, Is.False);
+            Assert.That(_database.Context.CartItems.Single().Quantity, Is.EqualTo(2));
+        });
+    }
+
+    [Test]
+    public async Task UpdateQuantityAsync_QuantityExceedingStock_ReturnsFalseAndKeepsCurrentQuantity()
+    {
+        var product = await AddProductAsync("Update limited product", 10);
+        product.StockQuantity = 4;
+        _database.Context.CartItems.Add(new CartItem
+        {
+            OwnerId = "alice",
+            ProductId = product.ProductId,
+            Quantity = 2
+        });
+        await _database.Context.SaveChangesAsync();
+
+        var updated = await _repository.UpdateQuantityAsync("alice", product.ProductId, 5);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(updated, Is.False);
+            Assert.That(_database.Context.CartItems.Single().Quantity, Is.EqualTo(2));
+        });
+    }
+
+    [Test]
     public async Task RemoveAsync_ExistingItem_DeletesOnlyThatOwnerItem()
     {
         var product = await AddProductAsync("Shared product", 10);
@@ -156,7 +196,7 @@ public sealed class CartRepositoryTests
             Icon = "bi-grid",
             Color = "#123456"
         };
-        var product = new Product { ProductName = name, Price = price, Category = category };
+        var product = new Product { ProductName = name, Price = price, StockQuantity = 10, Category = category };
         _database.Context.Products.Add(product);
         await _database.Context.SaveChangesAsync();
         return product;
@@ -239,6 +279,7 @@ public sealed class ProductRepositoryTests
             ProductName = "Before",
             Description = "Before description",
             Price = 10,
+            StockQuantity = 4,
             Category = CreateCategory("Before category"),
             Images = [new ProductImage { ImageUrl = "/keep.jpg", DisplayOrder = 1 }]
         };
@@ -251,6 +292,7 @@ public sealed class ProductRepositoryTests
             ProductName = "After",
             Description = "After description",
             Price = 25,
+            StockQuantity = 9,
             CategoryId = product.CategoryId,
             Claims = [new ProductClaim { ClaimName = "Color", ClaimValue = "Blue" }],
             Images = [new ProductImage { ImageUrl = "/ignored.jpg", DisplayOrder = 1 }]
@@ -265,6 +307,7 @@ public sealed class ProductRepositoryTests
             Assert.That(saved.ProductName, Is.EqualTo("After"));
             Assert.That(saved.Description, Is.EqualTo("After description"));
             Assert.That(saved.Price, Is.EqualTo(25));
+            Assert.That(saved.StockQuantity, Is.EqualTo(9));
             Assert.That(saved.Images.Single().ImageUrl, Is.EqualTo("/keep.jpg"));
             Assert.That(saved.Claims.Single().ClaimValue, Is.EqualTo("Blue"));
         });

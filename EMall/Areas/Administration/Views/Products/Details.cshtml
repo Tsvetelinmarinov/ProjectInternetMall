@@ -139,6 +139,11 @@
                             <span asp-validation-for="Price" class="text-danger small"></span>
                         </div>
                         <div class="mb-3">
+                            <label asp-for="StockQuantity" class="form-label fw-semibold">Наличност (бр.)</label>
+                            <input asp-for="StockQuantity" type="number" class="form-control" min="0" required />
+                            <span asp-validation-for="StockQuantity" class="text-danger small"></span>
+                        </div>
+                        <div class="mb-3">
                             <label for="Category_CategoryName" class="form-label fw-semibold">Категория</label>
                             <select id="Category_CategoryName" name="Category.CategoryName" class="form-select" required>
                                 @foreach (var category in categories)

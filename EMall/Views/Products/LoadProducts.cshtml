@@ -161,9 +161,16 @@
                                             @product.Price.ToString("F2") <small class="fs-6 fw-semibold text-primary">€</small>
                                         </span>
                                     </div>
-                                    <span class="text-success small fw-medium">
-                                        <i class="bi bi-check-circle-fill me-1"></i>В наличност
-                                    </span>
+                                    @if (product.StockQuantity > 0)
+                                    {
+                                        <span class="text-success small fw-medium">
+                                            <i class="bi bi-check-circle-fill me-1" aria-hidden="true"></i>Налични: @product.StockQuantity бр.
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-danger small fw-medium">Изчерпан</span>
+                                    }
                                 </div>
 
                                 <div class="product-actions">
@@ -181,9 +188,10 @@
                                             data-product-id="@product.ProductId"
                                             data-product-name="@product.ProductName"
                                             aria-label="Добави @product.ProductName в количката"
+                                            disabled="@(product.StockQuantity <= 0)"
                                             onclick="addToCart(this)">
                                         <i class="bi bi-cart-plus btn-icon" aria-hidden="true"></i>
-                                        <span class="btn-text">Добави</span>
+                                        <span class="btn-text">@(product.StockQuantity > 0 ? "Добави" : "Изчерпан")</span>
                                     </button>
                                 </div>
                             </div>
@@ -342,11 +350,12 @@
                         button.disabled = false;
                     }, 1600);
                 } else {
-                    throw new Error('Грешка при добавяне');
+                    const result = await response.json();
+                    throw new Error(result.message || 'Грешка при добавяне');
                 }
             } catch (error) {
                 icon.className = 'bi bi-exclamation-triangle btn-icon';
-                text.textContent = 'Грешка';
+                text.textContent = error instanceof Error ? error.message : 'Грешка';
                 setTimeout(() => {
                     icon.className = 'bi bi-cart-plus btn-icon';
                     text.textContent = originalText;

@@ -3,6 +3,7 @@ using EMall.Data.EntityModels;
 using EMall.Data.Exceptions;
 using EMall.Data.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using System.Data;
 using static EMall.Data.EntityModels.Common.DbConstants.CartItemRelated;
 
 namespace EMall.Data.Repositories
@@ -41,17 +42,26 @@ namespace EMall.Data.Repositories
         /// <param name="productId">The identifier of the product.</param>
         /// <param name="quantity">The quantity of the product to add.</param>
         /// <returns>A task that represents the asynchronous add operation.</returns>
-        public async Task AddAsync(string ownerId, int productId, int quantity)
+        public async Task<bool> AddAsync(string ownerId, int productId, int quantity)
         {
-            var cartItem = await this._db
-                .CartItems
-                .FirstOrDefaultAsync((item) => item.OwnerId == ownerId && item.ProductId == productId);
+            await using var transaction = await this._db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+            var product = await this._db.Products.SingleOrDefaultAsync(item => item.ProductId == productId);
+            if (product is null)
+            {
+                return false;
+            }
+
+            var cartItem = await this._db.CartItems
+                .FirstOrDefaultAsync(item => item.OwnerId == ownerId && item.ProductId == productId);
+            var requestedQuantity = (cartItem?.Quantity ?? 0) + quantity;
+            if (requestedQuantity > product.StockQuantity)
+            {
+                return false;
+            }
 
             if (cartItem is null)
             {
-                await this._db
-                .CartItems
-                .AddAsync(new()
+                await this._db.CartItems.AddAsync(new()
                 {
                     OwnerId = ownerId,
                     ProductId = productId,
@@ -60,11 +70,13 @@ namespace EMall.Data.Repositories
             }
             else
             {
-                cartItem.Quantity += quantity;
+                cartItem.Quantity = requestedQuantity;
                 cartItem.UpdatedAt = DateTime.Now;
             }
 
             await this._db.SaveChangesAsync();
+            await transaction.CommitAsync();
+            return true;
         }
 
         /// <summary>
@@ -91,16 +103,24 @@ namespace EMall.Data.Repositories
         /// <param name="productId">The identifier of the product.</param>
         /// <param name="quantity">The new product quantity.</param>
         /// <returns>A task that represents the asynchronous update operation.</returns>
-        public async Task UpdateQuantityAsync(string ownerId, int productId, int quantity)
+        public async Task<bool> UpdateQuantityAsync(string ownerId, int productId, int quantity)
         {
-            var cartItem = await this._db
-                .CartItems
+            await using var transaction = await this._db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+            var cartItem = await this._db.CartItems
                 .FirstOrDefaultAsync(item => item.OwnerId == ownerId && item.ProductId == productId)
                 ?? throw new DbException(NoSuchItem);
+            var product = await this._db.Products.SingleOrDefaultAsync(item => item.ProductId == productId);
+
+            if (product is null || quantity > product.StockQuantity)
+            {
+                return false;
+            }
 
             cartItem.Quantity = quantity;
             cartItem.UpdatedAt = DateTime.Now;
-            _ = await this._db.SaveChangesAsync();
+            await this._db.SaveChangesAsync();
+            await transaction.CommitAsync();
+            return true;
         }
 
         /// <summary>
@@ -132,19 +152,14 @@ namespace EMall.Data.Repositories
         /// <returns>A task that represents the asynchronous merge operation.</returns>
         public async Task MergeAsync(string guestId, string loggedInUserId)
         {
-            // Get all items of the guest.
-            var guestItems = await this._db
-               .CartItems
-               .Where((item) => item.OwnerId == guestId)
-               .ToListAsync()
-               ?? throw new DbException(NoItemsForSpecifiedUser);
-
-            // Get all items of the user.
-            var userItems = await this._db
-                .CartItems
-                .Where((item) => item.OwnerId == loggedInUserId)
-                .ToListAsync()
-                ?? throw new DbException(NoItemsForSpecifiedUser);
+            var guestItems = await this._db.CartItems
+                .Include(item => item.Product)
+                .Where(item => item.OwnerId == guestId)
+                .ToListAsync();
+            var userItems = await this._db.CartItems
+                .Include(item => item.Product)
+                .Where(item => item.OwnerId == loggedInUserId)
+                .ToListAsync();
 
             foreach (var guestItem in guestItems)
             {
@@ -154,17 +169,30 @@ namespace EMall.Data.Repositories
 
                 // If he had the item as guest, but do not have it now as logged-in, transmit
                 // the item to the cart of the logged-in user.
+                var availableQuantity = guestItem.Product?.StockQuantity ?? 0;
                 if (existing is null)
                 {
+                    if (availableQuantity == 0)
+                    {
+                        this._db.CartItems.Remove(guestItem);
+                        continue;
+                    }
+
+                    guestItem.Quantity = Math.Min(guestItem.Quantity, Math.Min(100, availableQuantity));
                     guestItem.OwnerId = loggedInUserId;
                 }
-                else //=> If the logged-in user contains the item already in the cart,
-                    // increment the qunatity(with that of the guest`s item), update the
-                   // last modified date and remove the guest item to preven duplicating.
+                else if (availableQuantity == 0)
                 {
-                    existing.Quantity += guestItem.Quantity;
+                    this._db.CartItems.Remove(guestItem);
+                }
+                else
+                {
+                    existing.Quantity = Math.Min(
+                        Math.Min(100, availableQuantity),
+                        existing.Quantity + guestItem.Quantity
+                    );
                     existing.UpdatedAt = DateTime.Now;
-                    _ = this._db.Remove(guestItem);
+                    this._db.CartItems.Remove(guestItem);
                 }
             }
 

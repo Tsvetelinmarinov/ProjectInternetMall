@@ -33,7 +33,7 @@ public sealed class CartServiceTests
                 OwnerId = "customer-1",
                 ProductId = 12,
                 Quantity = 3,
-                Product = new Product { ProductId = 12, ProductName = "Keyboard", Price = 49.5 }
+                Product = new Product { ProductId = 12, ProductName = "Keyboard", Price = 49.5, StockQuantity = 8 }
             }
         ];
 
@@ -46,6 +46,7 @@ public sealed class CartServiceTests
             Assert.That(items[0].ProductId, Is.EqualTo(12));
             Assert.That(items[0].Quantity, Is.EqualTo(3));
             Assert.That(items[0].Product?.ProductName, Is.EqualTo("Keyboard"));
+            Assert.That(items[0].Product?.StockQuantity, Is.EqualTo(8));
         });
     }
 
@@ -187,6 +188,8 @@ public sealed class CartServiceTests
         public int LastProductId { get; private set; }
         public int LastQuantity { get; private set; }
         public int AddCalls { get; private set; }
+        public bool AddResult { get; set; } = true;
+        public bool UpdateResult { get; set; } = true;
         public int RemoveCalls { get; private set; }
         public int UpdateCalls { get; private set; }
         public int ClearCalls { get; private set; }
@@ -198,13 +201,13 @@ public sealed class CartServiceTests
             return Task.FromResult(Items);
         }
 
-        public Task AddAsync(string ownerId, int productId, int quantity)
+        public Task<bool> AddAsync(string ownerId, int productId, int quantity)
         {
             LastOwnerId = ownerId;
             LastProductId = productId;
             LastQuantity = quantity;
             AddCalls++;
-            return Task.CompletedTask;
+            return Task.FromResult(AddResult);
         }
 
         public Task RemoveAsync(string ownerId, int productId)
@@ -215,13 +218,13 @@ public sealed class CartServiceTests
             return Task.CompletedTask;
         }
 
-        public Task UpdateQuantityAsync(string ownerId, int productId, int quantity)
+        public Task<bool> UpdateQuantityAsync(string ownerId, int productId, int quantity)
         {
             LastOwnerId = ownerId;
             LastProductId = productId;
             LastQuantity = quantity;
             UpdateCalls++;
-            return Task.CompletedTask;
+            return Task.FromResult(UpdateResult);
         }
 
         public Task ClearAsync(string ownerId)

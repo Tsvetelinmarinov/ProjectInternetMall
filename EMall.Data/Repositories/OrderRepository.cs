@@ -79,9 +79,17 @@ namespace EMall.Data.Repositories
                 .Where(cartItem => cartItem.OwnerId == cartOwnerId)
                 .ToListAsync();
 
-            if (cartItems.Count == 0 || cartItems.Any(cartItem => cartItem.Product is null))
+            if (cartItems.Count == 0 || cartItems.Any(cartItem =>
+                cartItem.Product is null
+                || cartItem.Quantity < 1
+                || cartItem.Quantity > cartItem.Product.StockQuantity))
             {
                 return null;
+            }
+
+            foreach (var cartItem in cartItems)
+            {
+                cartItem.Product!.StockQuantity -= cartItem.Quantity;
             }
 
             var order = new Order

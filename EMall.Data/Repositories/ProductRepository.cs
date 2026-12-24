@@ -41,6 +41,7 @@ namespace EMall.Data.Repositories
             existingProduct.ProductName = product.ProductName;
             existingProduct.Description = product.Description;
             existingProduct.Price = product.Price;
+            existingProduct.StockQuantity = product.StockQuantity;
             existingProduct.CategoryId = product.CategoryId;
             existingProduct.Claims = product.Claims;
 

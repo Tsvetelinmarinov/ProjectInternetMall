@@ -36,6 +36,9 @@ namespace EMall.ViewModels
         )]
         public double Price { get; set; }
 
+        [Range(0, int.MaxValue, ErrorMessage = "Наличността не може да бъде отрицателна.")]
+        public int StockQuantity { get; set; }
+
         public IEnumerable<string> ImageUrls { get; set; } = [];
 
         [Required(ErrorMessage = CategoryIsRequired)]

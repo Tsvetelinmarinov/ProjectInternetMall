@@ -52,6 +52,9 @@ namespace EMall.Data.EntityModels
         [Range(ProductPriceMin, ProductPriceMax)]
         public double Price { get; set; }
 
+        [Range(0, int.MaxValue)]
+        public int StockQuantity { get; set; }
+
         /// <summary>
         ///  Images of the product.
         /// </summary>
