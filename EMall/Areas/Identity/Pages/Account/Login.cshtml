@@ -62,6 +62,19 @@
                     </p>
                 </div>
             </form>
+
+            @if (Model.ExternalLogins?.Any(provider => provider.Name == "Google") == true)
+            {
+                <div class="external-login">
+                    <div class="external-login-divider"><span>или влезте с</span></div>
+                    <form asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                        <button type="submit" class="google-login-btn" name="provider" value="Google">
+                            <span class="google-login-mark" aria-hidden="true">G</span>
+                            Продължи с Google
+                        </button>
+                    </form>
+                </div>
+            }
         </div>
 
     </div>
@@ -334,5 +347,58 @@
                 font-weight: 400;
                 font-size: .9rem;
             }
+
+        .external-login {
+            margin-top: 1.5rem;
+        }
+
+        .external-login-divider {
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+            margin-bottom: 1rem;
+            color: var(--auth-muted);
+            font-size: .875rem;
+        }
+
+            .external-login-divider::before,
+            .external-login-divider::after {
+                flex: 1;
+                height: 1px;
+                background: var(--auth-line);
+                content: "";
+            }
+
+        .google-login-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: .75rem;
+            width: 100%;
+            min-height: 3.25rem;
+            padding: .65rem 1rem;
+            color: var(--auth-text);
+            background: #fff;
+            border: 1px solid var(--auth-line);
+            border-radius: .75rem;
+            font-weight: 600;
+            transition: background-color .15s ease, border-color .15s ease;
+        }
+
+            .google-login-btn:hover {
+                background: #f7f9fa;
+                border-color: #aebdc1;
+            }
+
+            .google-login-btn:focus-visible {
+                outline: 3px solid rgba(23, 96, 108, .25);
+                outline-offset: 2px;
+            }
+
+        .google-login-mark {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #4285f4;
+        }
     </style>
 }

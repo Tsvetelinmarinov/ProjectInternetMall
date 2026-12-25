@@ -146,6 +146,16 @@ namespace EMall
             // Аdd HttpContext accessor for accessing the request context anywhere.
             builder.Services.AddHttpContextAccessor();
 
+            // Add Google authentication services.
+            builder
+                .Services
+                .AddAuthentication()
+                .AddGoogle((googleOptions) =>
+                {
+                    googleOptions.ClientId = builder.Configuration["ExternalLogins:Google:ClientID"]!;
+                    googleOptions.ClientSecret = builder.Configuration["ExternalLogins:Google:ClientSecret"]!;
+                });
+
             // Build the application host.
             var app = builder.Build();
 

@@ -1,33 +1,203 @@
 @page
 @model ExternalLoginModel
 @{
-    ViewData["Title"] = "Register";
+    ViewData["Title"] = "Завършване на регистрацията";
 }
 
-<h1>@ViewData["Title"]</h1>
-<h2 id="external-login-title">Associate your @Model.ProviderDisplayName account.</h2>
-<hr />
-
-<p id="external-login-description" class="text-info">
-    You've successfully authenticated with <strong>@Model.ProviderDisplayName</strong>.
-    Please enter an email address for this site below and click the Register button to finish
-    logging in.
-</p>
-
-<div class="row">
-    <div class="col-md-4">
-        <form asp-page-handler="Confirmation" asp-route-returnUrl="@Model.ReturnUrl" method="post">
-            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
-            <div class="form-floating mb-3">
-                <input asp-for="Input.Email" class="form-control" autocomplete="email" placeholder="Please enter your email."/>
-                <label asp-for="Input.Email" class="form-label"></label>
-                <span asp-validation-for="Input.Email" class="text-danger"></span>
+<div class="py-4 py-md-5">
+    <div class="external-confirmation-shell">
+        <aside class="external-confirmation-aside">
+            <span class="external-confirmation-brand">TechMall</span>
+            <div>
+                <p class="external-confirmation-tagline">Добре дошли!</p>
+                <p class="external-confirmation-sub">Още една стъпка и профилът ви е готов.</p>
             </div>
-            <button type="submit" class="w-100 btn btn-lg btn-primary">Register</button>
-        </form>
+        </aside>
+
+        <main class="external-confirmation-main">
+            <span class="external-confirmation-provider-mark" aria-hidden="true">✓</span>
+            <h1 id="external-login-title">Завършете регистрацията</h1>
+            <p id="external-login-description" class="external-confirmation-lead">
+                Успешно влязохте чрез <strong>@Model.ProviderDisplayName</strong>.
+                Потвърдете имейла, с който ще използвате профила си в TechMall.
+            </p>
+
+            <form asp-page-handler="Confirmation" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                <div asp-validation-summary="ModelOnly" class="external-confirmation-validation" role="alert"></div>
+                <div class="form-floating mb-3">
+                    <input asp-for="Input.Email" class="form-control" autocomplete="email" placeholder="name@example.com" />
+                    <label asp-for="Input.Email">Имейл адрес</label>
+                    <span asp-validation-for="Input.Email" class="external-confirmation-error"></span>
+                </div>
+                <button type="submit" class="external-confirmation-submit">Създай профил</button>
+            </form>
+
+            <p class="external-confirmation-note">
+                Ще изпратим линк за потвърждение на посочения имейл адрес.
+            </p>
+            <a class="external-confirmation-back" asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl">Обратно към входа</a>
+        </main>
     </div>
 </div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
 }
+
+<style>
+    .external-confirmation-shell {
+        --auth-deep: #0e3b43;
+        --auth-deep-2: #17606c;
+        --auth-accent: #f5b544;
+        --auth-accent-hover: #e9a52d;
+        --auth-text: #17262b;
+        --auth-muted: #5e6f74;
+        --auth-line: #d3dde0;
+        display: grid;
+        grid-template-columns: 1fr;
+        max-width: 56rem;
+        margin: 0 auto;
+        overflow: hidden;
+        color: var(--auth-text);
+        background: #fff;
+        border: 1px solid var(--auth-line);
+        border-radius: 1.25rem;
+        box-shadow: 0 1.5rem 3rem -1.5rem rgba(14, 59, 67, .35);
+    }
+
+    .external-confirmation-aside {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 1.25rem;
+        padding: 1.75rem 2rem;
+        color: #fff;
+        background: radial-gradient(circle at 100% 100%, var(--auth-deep-2) 0 9rem, transparent 9.05rem), var(--auth-deep);
+    }
+
+    .external-confirmation-brand {
+        font-size: 1.25rem;
+        font-weight: 800;
+    }
+
+    .external-confirmation-tagline {
+        margin: 0;
+        font-size: clamp(1.75rem, 4vw, 2.6rem);
+        font-weight: 800;
+        line-height: 1.1;
+    }
+
+    .external-confirmation-sub {
+        margin: .75rem 0 0;
+        color: rgba(255, 255, 255, .75);
+    }
+
+    .external-confirmation-main {
+        padding: 2rem 1.5rem;
+    }
+
+    .external-confirmation-provider-mark {
+        display: inline-grid;
+        width: 2.5rem;
+        height: 2.5rem;
+        margin-bottom: 1rem;
+        place-items: center;
+        color: var(--auth-deep);
+        background: #e9f4f2;
+        border-radius: 50%;
+        font-size: 1.25rem;
+        font-weight: 800;
+    }
+
+    .external-confirmation-main h1 {
+        margin: 0 0 .5rem;
+        font-size: 1.75rem;
+        font-weight: 700;
+    }
+
+    .external-confirmation-lead,
+    .external-confirmation-note {
+        color: var(--auth-muted);
+    }
+
+    .external-confirmation-lead {
+        margin: 0 0 1.5rem;
+    }
+
+    .external-confirmation-main .form-control {
+        border: 1px solid var(--auth-line);
+        border-radius: .75rem;
+        box-shadow: none;
+    }
+
+    .external-confirmation-main .form-control:focus {
+        border-color: var(--auth-deep-2);
+        box-shadow: 0 0 0 .25rem rgba(23, 96, 108, .18);
+    }
+
+    .external-confirmation-main .form-floating > label {
+        color: var(--auth-muted);
+    }
+
+    .external-confirmation-error,
+    .external-confirmation-validation {
+        color: #b3321f;
+        font-size: .9rem;
+    }
+
+    .external-confirmation-validation:empty,
+    .external-confirmation-validation.validation-summary-valid {
+        display: none;
+    }
+
+    .external-confirmation-submit {
+        width: 100%;
+        padding: .9rem 1rem;
+        color: #3a2a00;
+        background: var(--auth-accent);
+        border: 0;
+        border-radius: .75rem;
+        font-weight: 700;
+    }
+
+    .external-confirmation-submit:hover {
+        background: var(--auth-accent-hover);
+    }
+
+    .external-confirmation-submit:focus-visible,
+    .external-confirmation-back:focus-visible {
+        outline: 3px solid var(--auth-deep-2);
+        outline-offset: 2px;
+    }
+
+    .external-confirmation-note {
+        margin: 1rem 0;
+        font-size: .9rem;
+    }
+
+    .external-confirmation-back {
+        color: var(--auth-deep-2);
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .external-confirmation-back:hover {
+        color: var(--auth-deep);
+        text-decoration: underline;
+    }
+
+    @@media (min-width: 768px) {
+        .external-confirmation-shell {
+            grid-template-columns: 5fr 6fr;
+        }
+
+        .external-confirmation-aside {
+            min-height: 32rem;
+            padding: 3rem;
+        }
+
+        .external-confirmation-main {
+            padding: 3rem;
+        }
+    }
+</style>
