@@ -154,6 +154,14 @@ namespace EMall
                 {
                     googleOptions.ClientId = builder.Configuration["ExternalLogins:Google:ClientID"]!;
                     googleOptions.ClientSecret = builder.Configuration["ExternalLogins:Google:ClientSecret"]!;
+                })
+                .AddMicrosoftAccount((msAccountOptions) =>
+                {
+                    msAccountOptions.ClientId
+                        = builder.Configuration["ExternalLogins:Microsoft:ClientID"]!;
+
+                    msAccountOptions.ClientSecret
+                        = builder.Configuration["ExternalLogins:Microsoft:ClientSecret"]!;
                 });
 
             // Build the application host.

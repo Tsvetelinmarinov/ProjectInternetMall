@@ -63,16 +63,33 @@
                 </div>
             </form>
 
-            @if (Model.ExternalLogins?.Any(provider => provider.Name == "Google") == true)
+            @if (Model.ExternalLogins?.Any(provider => provider.Name == "Google" || provider.Name == "Microsoft") == true)
             {
                 <div class="external-login">
                     <div class="external-login-divider"><span>или влезте с</span></div>
-                    <form asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post">
-                        <button type="submit" class="google-login-btn" name="provider" value="Google">
-                            <span class="google-login-mark" aria-hidden="true">G</span>
-                            Продължи с Google
-                        </button>
-                    </form>
+                    @if (Model.ExternalLogins.Any(provider => provider.Name == "Google"))
+                    {
+                        <form asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                            <button type="submit" class="external-login-btn" name="provider" value="Google">
+                                <span class="google-login-mark" aria-hidden="true">G</span>
+                                Продължи с Google
+                            </button>
+                        </form>
+                    }
+                    @if (Model.ExternalLogins.Any(provider => provider.Name == "Microsoft"))
+                    {
+                        <form asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                            <button type="submit" class="external-login-btn" name="provider" value="Microsoft">
+                                <svg class="microsoft-login-mark" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path fill="#f25022" d="M1 1h10v10H1z" />
+                                    <path fill="#7fba00" d="M13 1h10v10H13z" />
+                                    <path fill="#00a4ef" d="M1 13h10v10H1z" />
+                                    <path fill="#ffb900" d="M13 13h10v10H13z" />
+                                </svg>
+                                Продължи с Microsoft
+                            </button>
+                        </form>
+                    }
                 </div>
             }
         </div>
@@ -369,13 +386,14 @@
                 content: "";
             }
 
-        .google-login-btn {
+        .external-login-btn {
             display: flex;
             align-items: center;
             justify-content: center;
             gap: .75rem;
             width: 100%;
             min-height: 3.25rem;
+            margin-bottom: .75rem;
             padding: .65rem 1rem;
             color: var(--auth-text);
             background: #fff;
@@ -385,12 +403,12 @@
             transition: background-color .15s ease, border-color .15s ease;
         }
 
-            .google-login-btn:hover {
+            .external-login-btn:hover {
                 background: #f7f9fa;
                 border-color: #aebdc1;
             }
 
-            .google-login-btn:focus-visible {
+            .external-login-btn:focus-visible {
                 outline: 3px solid rgba(23, 96, 108, .25);
                 outline-offset: 2px;
             }
@@ -399,6 +417,11 @@
             font-size: 1.25rem;
             font-weight: 800;
             color: #4285f4;
+        }
+
+        .microsoft-login-mark {
+            width: 1.15rem;
+            height: 1.15rem;
         }
     </style>
 }
