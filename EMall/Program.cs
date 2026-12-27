@@ -64,6 +64,17 @@ namespace EMall
                 ).AddRoles<IdentityRole>()
                  .AddEntityFrameworkStores<ApplicationDbContext>();
 
+            // Configure Identity system web cookie + core redirection paths.
+            builder.Services.ConfigureApplicationCookie((options) =>
+            {
+                options.Cookie.Expiration = TimeSpan.FromMinutes(30);
+                options.SlidingExpiration = true; // If user makes new request(clicks somewhere) the expiration time
+                                            // will reset to 30 minutes.
+
+                options.Cookie.HttpOnly = true;
+                options.Cookie.SameSite = SameSiteMode.Strict;
+            });
+
             // Add Repositories.
             builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
             builder.Services.AddScoped<IOrderRepository, OrderRepository>();
