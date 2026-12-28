@@ -73,6 +73,11 @@ namespace EMall
 
                 options.Cookie.HttpOnly = true;
                 options.Cookie.SameSite = SameSiteMode.Strict;
+
+                // Set redirect URL`s to the Identity defaults.
+                options.LoginPath = $"/Identity/Account/Login"; 
+                options.LogoutPath = $"/Identity/Account/Logout";
+                options.AccessDeniedPath = $"/Identity/Account/AccessDenied";
             });
 
             // Add Repositories.

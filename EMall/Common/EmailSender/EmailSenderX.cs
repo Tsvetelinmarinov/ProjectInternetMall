@@ -5,13 +5,12 @@ using MailKit.Security;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.Extensions.Options;
 using MimeKit;
-using System.Diagnostics;
 using static EMall.Constants.WebConstants.Common;
 
 namespace EMall.Common.EmailSender
 {
     /// <summary>
-    /// Sends account confirmation email messages.
+    /// Sends email messages.
     /// </summary>
     /// <param name="smtpOptions">The SMTP server configuration options.</param>
     public class EmailSenderX(IOptions<SMTPConfiguration> smtpOptions) : IEmailSender
