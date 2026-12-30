@@ -60,7 +60,52 @@
             public const double OrderPriceMax = double.MaxValue;
 
             public const string InvalidOrderCustomerNameLength
-                = "The name of the order's customer should be between {2} and {1} characters"; 
+                = "The name of the order's customer should be between {2} and {1} characters";
+
+            #endregion
+            #region ApplicationUser
+
+            #region FirstName
+
+            public const int ApplicationUserFirstNameMinLen = 2;
+            public const int ApplicationUserFirstNameMaxLen = 100;
+
+            public const string ApplicationUserFirstName_InvalidLength
+                = "The length of the first name should be between {2} and {1} characters!";
+
+            public const string ApplicationUserFirstNameIsRequired = "First name is required!";
+            public const string ApplicationUserFirstNameShouldStartWithUppercaseLetter
+                = "The first name should start with uppercase letter!";
+
+            /// <summary>
+            /// Matches a first name that starts with a Unicode uppercase letter
+            /// and contains only Unicode letters, combining marks, apostrophes, 
+            /// backticks, or hyphens after it.
+            /// Examples: Anna, Ivan, Geoge, O'Sean, Martin-Lucas, Y
+            /// </summary>
+            public const string ApplicationUserFirstNameRegExValidator = @"^\p{Lu}[\p{L}\p{M}'`-]*$";
+
+            #endregion
+            #region LastName
+
+            public const int ApplicationUserLastNameMinLen = 2;
+            public const int ApplicationUserLastNameMaxLen = 100;
+
+            public const string ApplicationUserLastName_InvalidLength
+                = "The length of the last name should be between {2} and {1} characters!";
+
+            public const string ApplicationUserLastNameIsRequired = "Last name is required!";
+            public const string ApplicationUserLastNameRegExValidator = @"^\p{Lu}[\p{L}\p{M}'`-]*$";
+
+            public const string ApplicationUserLastNameShouldStartWithUppercaseLetter
+                = "The last name should start with uppercase letter!";
+
+            #endregion
+            #region BirthDate
+
+            public const string BirthDateIsRequired = "Birth date is required!";
+
+            #endregion
 
             #endregion
         }
