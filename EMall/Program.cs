@@ -67,7 +67,7 @@ namespace EMall
             // Configure Identity system web cookie + core redirection paths.
             builder.Services.ConfigureApplicationCookie((options) =>
             {
-                options.Cookie.Expiration = TimeSpan.FromMinutes(30);
+                options.ExpireTimeSpan = TimeSpan.FromMinutes(30);
                 options.SlidingExpiration = true; // If user makes new request(clicks somewhere) the expiration time
                                             // will reset to 30 minutes.
 
