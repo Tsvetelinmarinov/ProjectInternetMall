@@ -298,11 +298,20 @@ namespace EMall
                 try
                 {
                     await dtb.Database.MigrateAsync();
+                }
+                catch (Exception ex)
+                {
+                    app.Logger.LogCritical(ex, "Database migration failed during startup.");
+                    throw;
+                }
+
+                try
+                {
                     await AdminDashboardDataSeeder.SeedAsync(dtb);
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine(UnableToMigrateOnStartUp, ex.Message, ex.StackTrace);
+                    app.Logger.LogCritical(ex, "Database seeding failed after migrations completed.");
                     throw;
                 }
             }
