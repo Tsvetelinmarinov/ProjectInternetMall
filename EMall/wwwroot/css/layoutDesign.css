@@ -76,6 +76,22 @@ body {
     transform: scale(1.1) rotate(-3deg);
 }
 
+/* Profile image shown beside the signed-in user's greeting */
+.profile-avatar,
+.profile-avatar-fallback {
+    width: 2rem;
+    height: 2rem;
+    flex: 0 0 2rem;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.profile-avatar-fallback {
+    padding: .25rem;
+    color: #6366f1;
+    background-color: rgba(99, 102, 241, 0.1);
+}
+
 /* Навигационни линкове */
 .nav-link-custom {
     font-weight: 600;

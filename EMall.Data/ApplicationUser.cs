@@ -1,3 +1,4 @@
+using EMall.Data.Validation;
 using Microsoft.AspNetCore.Identity;
 using System.ComponentModel.DataAnnotations;
 using static EMall.Data.EntityModels.Common.DbConstants.Validation;
@@ -16,7 +17,7 @@ namespace EMall.Data
             MinimumLength = ApplicationUserFirstNameMinLen,
             ErrorMessage = ApplicationUserFirstName_InvalidLength
          )]
-        [RegularExpression(
+        [UnicodeName(
             ApplicationUserFirstNameRegExValidator,
             ErrorMessage = ApplicationUserFirstNameShouldStartWithUppercaseLetter
         )]
@@ -31,7 +32,7 @@ namespace EMall.Data
             MinimumLength = ApplicationUserLastNameMinLen,
             ErrorMessage = ApplicationUserLastName_InvalidLength
         )]
-        [RegularExpression(
+        [UnicodeName(
             ApplicationUserLastNameRegExValidator,
             ErrorMessage = ApplicationUserLastNameShouldStartWithUppercaseLetter
         )]

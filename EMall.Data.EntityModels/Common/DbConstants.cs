@@ -78,12 +78,11 @@
                 = "The first name should start with uppercase letter!";
 
             /// <summary>
-            /// Matches a first name that starts with a Unicode uppercase letter
-            /// and contains only Unicode letters, combining marks, apostrophes, 
-            /// backticks, or hyphens after it.
-            /// Examples: Anna, Ivan, Geoge, O'Sean, Martin-Lucas, Y
+            /// Matches a first name that starts with a Unicode uppercase letter and allows Unicode letters,
+            /// combining marks, apostrophes, backticks, hyphens, and single spaces between name parts.
+            /// Examples: Anna, Иван, O'Sean, Martin-Lucas, Maria del Carmen.
             /// </summary>
-            public const string ApplicationUserFirstNameRegExValidator = @"^\p{Lu}[\p{L}\p{M}'`-]*$";
+            public const string ApplicationUserFirstNameRegExValidator = @"^\p{Lu}[\p{L}\p{M}'`-]*(?: [\p{L}\p{M}'`-]+)*$";
 
             #endregion
             #region LastName
@@ -95,7 +94,7 @@
                 = "The length of the last name should be between {2} and {1} characters!";
 
             public const string ApplicationUserLastNameIsRequired = "Last name is required!";
-            public const string ApplicationUserLastNameRegExValidator = @"^\p{Lu}[\p{L}\p{M}'`-]*$";
+            public const string ApplicationUserLastNameRegExValidator = @"^\p{Lu}[\p{L}\p{M}'`-]*(?: [\p{L}\p{M}'`-]+)*$";
 
             public const string ApplicationUserLastNameShouldStartWithUppercaseLetter
                 = "The last name should start with uppercase letter!";
