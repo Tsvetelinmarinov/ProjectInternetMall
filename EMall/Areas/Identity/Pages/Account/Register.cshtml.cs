@@ -2,7 +2,9 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 
 using EMall.Common.EmailSender;
+using EMall.Common.ProfilePictures;
 using EMall.Data;
+using EMall.Data.Validation;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
@@ -11,6 +13,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.WebUtilities;
 using System.ComponentModel.DataAnnotations;
 using System.Text;
+using static EMall.Data.EntityModels.Common.DbConstants.Validation;
 
 namespace EMall.Areas.Identity.Pages.Account;
 
@@ -22,13 +25,15 @@ public class RegisterModel : PageModel
     private readonly IUserEmailStore<ApplicationUser> _emailStore;
     private readonly ILogger<RegisterModel> _logger;
     private readonly IEmailSender _emailSender;
+    private readonly ProfilePictureStorage _profilePictureStorage;
 
     public RegisterModel(
         UserManager<ApplicationUser> userManager,
         IUserStore<ApplicationUser> userStore,
         SignInManager<ApplicationUser> signInManager,
         ILogger<RegisterModel> logger,
-        IEmailSender emailSender)
+        IEmailSender emailSender,
+        ProfilePictureStorage profilePictureStorage)
     {
         _userManager = userManager;
         _userStore = userStore;
@@ -36,6 +41,7 @@ public class RegisterModel : PageModel
         _signInManager = signInManager;
         _logger = logger;
         _emailSender = emailSender;
+        _profilePictureStorage = profilePictureStorage;
     }
 
     /// <summary>
@@ -63,6 +69,40 @@ public class RegisterModel : PageModel
     /// </summary>
     public class InputModel
     {
+        [Required(ErrorMessage = ApplicationUserFirstNameIsRequired)]
+        [StringLength(
+            ApplicationUserFirstNameMaxLen,
+            MinimumLength = ApplicationUserFirstNameMinLen,
+            ErrorMessage = ApplicationUserFirstName_InvalidLength
+        )]
+        [UnicodeName(
+            ApplicationUserFirstNameRegExValidator,
+            ErrorMessage = ApplicationUserFirstNameShouldStartWithUppercaseLetter
+        )]
+        [Display(Name = "Име")]
+        public string FirstName { get; set; } = default!;
+
+        [Required(ErrorMessage = ApplicationUserLastNameIsRequired)]
+        [StringLength(ApplicationUserLastNameMaxLen,
+            MinimumLength = ApplicationUserLastNameMinLen,
+            ErrorMessage = ApplicationUserLastName_InvalidLength
+        )]
+        [UnicodeName(
+            ApplicationUserLastNameRegExValidator,
+            ErrorMessage = ApplicationUserLastNameShouldStartWithUppercaseLetter
+        )]
+        [Display(Name = "Фамилия")]
+        public string LastName { get; set; } = default!;
+
+        [Required(ErrorMessage = BirthDateIsRequired)]
+        [DataType(DataType.Date)]
+        [Display(Name = "Дата на раждане")]
+        public DateTime? BirthDate { get; set; }
+
+        [Required(ErrorMessage = "Профилната снимка е задължителна.")]
+        [Display(Name = "Профилна снимка")]
+        public IFormFile? ProfilePicture { get; set; }
+
         /// <summary>
         ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
         ///     directly from your code. This API may change or be removed in future releases.
@@ -103,9 +143,28 @@ public class RegisterModel : PageModel
     {
         returnUrl ??= Url.Content("~/");
         ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
+        if (Input.BirthDate > DateTime.Today)
+        {
+            ModelState.AddModelError("Input.BirthDate", "Датата на раждане не може да бъде в бъдещето.");
+        }
+
         if (ModelState.IsValid)
         {
             var user = CreateUser();
+
+            user.FirstName = Input.FirstName;
+            user.LastName = Input.LastName;
+            user.BirthDate = Input.BirthDate;
+
+            try
+            {
+                user.ProfilePictureUrl = await _profilePictureStorage.SaveAsync(Input.ProfilePicture);
+            }
+            catch (InvalidDataException)
+            {
+                ModelState.AddModelError("Input.ProfilePicture", "Something went wrong while uploading your picture!");
+                return Page();
+            }
 
             await _userStore.SetUserNameAsync(user, Input.Email, CancellationToken.None);
             await _emailStore.SetEmailAsync(user, Input.Email, CancellationToken.None);
@@ -140,6 +199,9 @@ public class RegisterModel : PageModel
                     return LocalRedirect(returnUrl);
                 }
             }
+
+            _profilePictureStorage.Delete(user.ProfilePictureUrl);
+
             foreach (var error in result.Errors)
             {
                 ModelState.AddModelError(string.Empty, error.Description);

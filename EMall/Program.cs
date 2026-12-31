@@ -1,5 +1,6 @@
 using EMall.Core.Services;
 using EMall.Core.Services.Interfaces;
+using EMall.Common.ProfilePictures;
 using EMall.Core.AutoMapper;
 using EMall.Data;
 using EMall.Data.SeedData;
@@ -67,7 +68,7 @@ namespace EMall
             // Configure Identity system web cookie + core redirection paths.
             builder.Services.ConfigureApplicationCookie((options) =>
             {
-                options.Cookie.Expiration = TimeSpan.FromMinutes(30);
+                options.ExpireTimeSpan = TimeSpan.FromMinutes(30);
                 options.SlidingExpiration = true; // If user makes new request(clicks somewhere) the expiration time
                                             // will reset to 30 minutes.
 
@@ -79,6 +80,8 @@ namespace EMall
                 options.LogoutPath = $"/Identity/Account/Logout";
                 options.AccessDeniedPath = $"/Identity/Account/AccessDenied";
             });
+
+            builder.Services.AddScoped<ProfilePictureStorage>();
 
             // Add Repositories.
             builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();

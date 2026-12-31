@@ -2,14 +2,14 @@
 // The .NET Foundation licenses this file to you under the MIT license.
 
 
-using System;
-using System.ComponentModel.DataAnnotations;
-using System.Text.Encodings.Web;
-using System.Threading.Tasks;
+using EMall.Common.ProfilePictures;
+using EMall.Data;
+using EMall.Data.Validation;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using EMall.Data;
+using System.ComponentModel.DataAnnotations;
+using static EMall.Data.EntityModels.Common.DbConstants.Validation;
 
 namespace EMall.Areas.Identity.Pages.Account.Manage;
 
@@ -17,13 +17,16 @@ public class IndexModel : PageModel
 {
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly SignInManager<ApplicationUser> _signInManager;
+    private readonly ProfilePictureStorage _profilePictureStorage;
 
     public IndexModel(
         UserManager<ApplicationUser> userManager,
-        SignInManager<ApplicationUser> signInManager)
+        SignInManager<ApplicationUser> signInManager,
+        ProfilePictureStorage profilePictureStorage)
     {
         _userManager = userManager;
         _signInManager = signInManager;
+        _profilePictureStorage = profilePictureStorage;
     }
 
     /// <summary>
@@ -31,6 +34,8 @@ public class IndexModel : PageModel
     ///     directly from your code. This API may change or be removed in future releases.
     /// </summary>
     public string? Username { get; set; }
+
+    public string? ProfilePictureUrl { get; set; }
 
     /// <summary>
     ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
@@ -52,6 +57,40 @@ public class IndexModel : PageModel
     /// </summary>
     public class InputModel
     {
+        [Required(ErrorMessage = ApplicationUserFirstNameIsRequired)]
+        [StringLength(
+            ApplicationUserFirstNameMaxLen,
+            MinimumLength = ApplicationUserFirstNameMinLen,
+            ErrorMessage = ApplicationUserFirstName_InvalidLength
+        )]
+        [UnicodeName(
+            ApplicationUserFirstNameRegExValidator,
+            ErrorMessage = ApplicationUserFirstNameShouldStartWithUppercaseLetter
+        )]
+        [Display(Name = "Име")]
+        public string FirstName { get; set; } = default!;
+
+        [Required(ErrorMessage = ApplicationUserLastNameIsRequired)]
+        [StringLength(
+            ApplicationUserLastNameMaxLen,
+            MinimumLength = ApplicationUserLastNameMinLen,
+            ErrorMessage = ApplicationUserLastName_InvalidLength
+        )]
+        [UnicodeName(
+            ApplicationUserLastNameRegExValidator,
+            ErrorMessage = ApplicationUserLastNameShouldStartWithUppercaseLetter
+        )]
+        [Display(Name = "Фамилия")]
+        public string LastName { get; set; } = default!;
+
+        [Required(ErrorMessage = BirthDateIsRequired)]
+        [DataType(DataType.Date)]
+        [Display(Name = "Дата на раждане")]
+        public DateTime? BirthDate { get; set; }
+
+        [Display(Name = "Профилна снимка")]
+        public IFormFile? ProfilePicture { get; set; }
+
         /// <summary>
         ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
         ///     directly from your code. This API may change or be removed in future releases.
@@ -67,9 +106,13 @@ public class IndexModel : PageModel
         var phoneNumber = await _userManager.GetPhoneNumberAsync(user);
 
         Username = userName;
+        ProfilePictureUrl = user.ProfilePictureUrl;
 
         Input = new InputModel
         {
+            FirstName = user.FirstName ?? string.Empty,
+            LastName = user.LastName ?? string.Empty,
+            BirthDate = user.BirthDate,
             PhoneNumber = phoneNumber
         };
     }
@@ -94,21 +137,75 @@ public class IndexModel : PageModel
             return NotFound($"Unable to load user with ID '{_userManager.GetUserId(User)}'.");
         }
 
+        if (Input.BirthDate.HasValue && Input.BirthDate.Value.Date > DateTime.Today)
+        {
+            ModelState.AddModelError("Input.BirthDate", "Датата на раждане не може да бъде в бъдещето.");
+        }
+
+        if (string.IsNullOrWhiteSpace(user.ProfilePictureUrl)
+            && (Input.ProfilePicture is null || Input.ProfilePicture.Length == 0))
+        {
+            ModelState.AddModelError("Input.ProfilePicture", "Профилната снимка е задължителна.");
+        }
+
         if (!ModelState.IsValid)
         {
+            var attemptedInput = Input;
             await LoadAsync(user);
+            Input = attemptedInput;
             return Page();
         }
 
+        string? newProfilePictureUrl = null;
+
+        if (Input.ProfilePicture is not null)
+        {
+            try
+            {
+                newProfilePictureUrl = await _profilePictureStorage.SaveAsync(Input.ProfilePicture);
+            }
+            catch (InvalidDataException)
+            {
+                ModelState.AddModelError("Input.ProfilePicture", "Something went wrong while uploading the profile picture!");
+                var attemptedInput = Input;
+                await LoadAsync(user);
+                Input = attemptedInput;
+                return Page();
+            }
+        }
+
+        var oldProfilePictureUrl = user.ProfilePictureUrl;
         var phoneNumber = await _userManager.GetPhoneNumberAsync(user);
+        user.FirstName = Input.FirstName;
+        user.LastName = Input.LastName;
+        user.BirthDate = Input.BirthDate;
+
+        if (newProfilePictureUrl is not null)
+        {
+            user.ProfilePictureUrl = newProfilePictureUrl;
+        }
+
         if (Input.PhoneNumber != phoneNumber)
         {
-            var setPhoneResult = await _userManager.SetPhoneNumberAsync(user, Input.PhoneNumber);
-            if (!setPhoneResult.Succeeded)
+            user.PhoneNumber = Input.PhoneNumber;
+            user.PhoneNumberConfirmed = false;
+        }
+
+        var updateResult = await _userManager.UpdateAsync(user);
+        if (!updateResult.Succeeded)
+        {
+            _profilePictureStorage.Delete(newProfilePictureUrl);
+            foreach (var error in updateResult.Errors)
             {
-                StatusMessage = "Unexpected error when trying to set phone number.";
-                return RedirectToPage();
+                ModelState.AddModelError(string.Empty, error.Description);
             }
+
+            return Page();
+        }
+
+        if (newProfilePictureUrl is not null)
+        {
+            _profilePictureStorage.Delete(oldProfilePictureUrl);
         }
 
         await _signInManager.RefreshSignInAsync(user);

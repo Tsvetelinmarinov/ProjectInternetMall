@@ -6,16 +6,47 @@
 }
 
 <h1 class="auth-title">@ViewData["Title"]</h1>
-<p class="auth-lead">Тук можете да промените телефонния си номер.</p>
+<p class="auth-lead">Управлявайте личните си данни.</p>
 
 <partial name="_StatusMessage" for="StatusMessage" />
 
-<form id="profile-form" method="post">
+<form id="profile-form" method="post" enctype="multipart/form-data">
     <div asp-validation-summary="ModelOnly" class="auth-summary" role="alert"></div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.ProfilePictureUrl))
+    {
+        <div class="mb-3">
+            <img src="@Model.ProfilePictureUrl" alt="Профилна снимка" class="rounded-circle" width="96" height="96" />
+        </div>
+    }
 
     <div class="form-floating mb-3">
         <input asp-for="Username" class="form-control" placeholder="Потребителско име" disabled />
         <label asp-for="Username">Потребителско име</label>
+    </div>
+
+    <div class="form-floating mb-3">
+        <input asp-for="Input.FirstName" class="form-control" autocomplete="given-name" placeholder="Име" />
+        <label asp-for="Input.FirstName">Име</label>
+        <span asp-validation-for="Input.FirstName" class="auth-error"></span>
+    </div>
+
+    <div class="form-floating mb-3">
+        <input asp-for="Input.LastName" class="form-control" autocomplete="family-name" placeholder="Фамилия" />
+        <label asp-for="Input.LastName">Фамилия</label>
+        <span asp-validation-for="Input.LastName" class="auth-error"></span>
+    </div>
+
+    <div class="form-floating mb-3">
+        <input asp-for="Input.BirthDate" class="form-control" />
+        <label asp-for="Input.BirthDate">Дата на раждане</label>
+        <span asp-validation-for="Input.BirthDate" class="auth-error"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Input.ProfilePicture" class="form-label">Нова профилна снимка (JPG, PNG или WEBP; до 5 MB)</label>
+        <input asp-for="Input.ProfilePicture" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
+        <span asp-validation-for="Input.ProfilePicture" class="auth-error"></span>
     </div>
 
     <div class="form-floating mb-4">
