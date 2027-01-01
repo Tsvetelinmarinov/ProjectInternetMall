@@ -14,7 +14,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace EMall.Data.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261230193508_UserProfileExtension")]
+    [Migration("20270101123756_UserProfileExtension")]
     partial class UserProfileExtension
     {
         /// <inheritdoc />
